@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Dashboard | SHMS</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link
+	href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+	rel="stylesheet">
+<!-- Add Chart.js for health vitals visualization -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+	--primary-color: #7e57c2;
+	--primary-light: #b085f5;
+	--primary-dark: #4d2c91;
+	--secondary-color: #9575cd;
+	--accent-color: #ffb74d;
+	--light-bg: #f5f3ff;
+	--card-bg: #ffffff;
+	--text-color: #3a3a3a;
+	--text-muted: #6c757d;
+	--sidebar-width: 280px;
+	--success-color: #66bb6a;
+	--warning-color: #ffa726;
+	--danger-color: #ef5350;
+	--info-color: #42a5f5;
+}
+
+body {
+	font-family: 'Poppins', sans-serif;
+	background-color: var(--light-bg);
+	color: var(--text-color);
+	line-height: 1.6;
+	display: flex;
+	min-height: 100vh;
+}
+
+/* Sidebar Styles */
+.sidebar {
+	width: var(--sidebar-width);
+	background: linear-gradient(180deg, var(--primary-color),
+		var(--primary-dark));
+	color: white;
+	position: fixed;
+	height: 100vh;
+	padding: 1.5rem 0;
+	box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+	transition: all 0.3s ease;
+	z-index: 1000;
+}
+
+.sidebar-brand {
+	padding: 0 1.5rem;
+	margin-bottom: 1.5rem;
+	display: flex;
+	align-items: center;
+}
+
+.sidebar-brand img {
+	height: 40px;
+	margin-right: 0.75rem;
+}
+
+.sidebar-brand h3 {
+	font-weight: 600;
+	margin-bottom: 0;
+	font-size: 1.25rem;
+}
+
+.sidebar-menu {
+	padding: 0 1rem;
+}
+
+.sidebar-item {
+	margin-bottom: 0.5rem;
+}
+
+.sidebar-link {
+	display: flex;
+	align-items: center;
+	padding: 0.75rem 1rem;
+	color: rgba(255, 255, 255, 0.9);
+	border-radius: 0.5rem;
+	transition: all 0.3s ease;
+	text-decoration: none;
+	font-weight: 500;
+}
+
+.sidebar-link:hover, .sidebar-link.active {
+	background: rgba(255, 255, 255, 0.15);
+	color: white;
+	transform: translateX(5px);
+}
+
+.sidebar-link i {
+	margin-right: 0.75rem;
+	font-size: 1.1rem;
+	width: 24px;
+	text-align: center;
+}
+
+.sidebar-divider {
+	border-top: 1px solid rgba(255, 255, 255, 0.15);
+	margin: 1.5rem 0;
+}
+
+.patient-profile {
+	padding: 1.5rem;
+	text-align: center;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+	margin-bottom: 1rem;
+}
+
+.patient-avatar {
+	width: 80px;
+	height: 80px;
+	border-radius: 50%;
+	object-fit: cover;
+	border: 3px solid rgba(255, 255, 255, 0.3);
+	margin-bottom: 1rem;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.patient-name {
+	font-weight: 600;
+	margin-bottom: 0.25rem;
+	font-size: 1.1rem;
+}
+
+.patient-id {
+	font-size: 0.85rem;
+	opacity: 0.8;
+	background: rgba(255, 255, 255, 0.1);
+	padding: 0.25rem 0.5rem;
+	border-radius: 50px;
+	display: inline-block;
+}
+
+.main-content {
+	flex: 1;
+	margin-left: var(--sidebar-width);
+	padding: 2rem;
+	transition: all 0.3s ease;
+}
+
+.dashboard-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 2rem;
+}
+
+.dashboard-title h1 {
+	font-weight: 600;
+	color: var(--primary-dark);
+	margin-bottom: 0.25rem;
+}
+
+.dashboard-title p {
+	color: var(--text-muted);
+	margin-bottom: 0;
+}
+
+.dashboard-actions .btn {
+	border-radius: 50px;
+	padding: 0.5rem 1.5rem;
+	font-weight: 500;
+}
+
+.quick-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 1.5rem;
+	margin-bottom: 2rem;
+}
+
+.stat-card {
+	background: var(--card-bg);
+	border-radius: 0.75rem;
+	padding: 1.5rem;
+	box-shadow: 0 4px 12px rgba(126, 87, 194, 0.08);
+	transition: transform 0.3s ease, box-shadow 0.3s ease;
+	border-left: 4px solid var(--primary-color);
+}
+
+.stat-card:hover {
+	transform: translateY(-5px);
+	box-shadow: 0 8px 20px rgba(126, 87, 194, 0.12);
+}
+
+.stat-icon {
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 1rem;
+	color: white;
+	font-size: 1.25rem;
+}
+
+.stat-icon.appointments {
+	background: linear-gradient(135deg, var(--primary-light),
+		var(--primary-color));
+}
+
+.stat-icon.prescriptions {
+	background: linear-gradient(135deg, #ffb74d, #ff9800);
+}
+
+.stat-icon.billing {
+	background: linear-gradient(135deg, #66bb6a, #4caf50);
+}
+
+.stat-icon.visits {
+	background: linear-gradient(135deg, #42a5f5, #2196f3);
+}
+
+.stat-icon.records {
+	background: linear-gradient(135deg, #ab47bc, #8e24aa);
+}
+
+.stat-value {
+	font-size: 1.75rem;
+	font-weight: 700;
+	margin-bottom: 0.25rem;
+	color: var(--primary-dark);
+}
+
+.stat-label {
+	color: var(--text-muted);
+	font-size: 0.9rem;
+}
+
+.section-container {
+	background: var(--card-bg);
+	border-radius: 0.75rem;
+	box-shadow: 0 4px 12px rgba(126, 87, 194, 0.05);
+	margin-bottom: 2rem;
+	padding: 1.5rem;
+}
+
+.section-title {
+	color: var(--primary-dark);
+	position: relative;
+	padding-bottom: 0.75rem;
+	margin-bottom: 1.5rem;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.section-title:after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 40px;
+	height: 3px;
+	background: linear-gradient(90deg, var(--primary-color),
+		var(--accent-color));
+	border-radius: 3px;
+}
+
+.section-title i {
+	margin-right: 0.75rem;
+	color: var(--primary-color);
+}
+
+.section-title .btn-sm {
+	font-size: 0.8rem;
+}
+
+/* Quick Access Section */
+.quick-access-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: 1rem;
+}
+
+.quick-access-item {
+	background: var(--card-bg);
+	border-radius: 0.75rem;
+	padding: 1.25rem;
+	text-align: center;
+	text-decoration: none;
+	color: var(--text-color);
+	transition: all 0.3s ease;
+	border: 2px solid transparent;
+	box-shadow: 0 2px 8px rgba(126, 87, 194, 0.05);
+}
+
+.quick-access-item:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 8px 20px rgba(126, 87, 194, 0.1);
+	border-color: var(--primary-light);
+	color: var(--text-color);
+}
+
+.quick-access-icon {
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto 0.75rem;
+	color: white;
+	font-size: 1.2rem;
+}
+
+.quick-access-icon.schedule {
+	background: linear-gradient(135deg, var(--info-color), #1976d2);
+}
+
+.quick-access-icon.records {
+	background: linear-gradient(135deg, var(--success-color), #388e3c);
+}
+
+.quick-access-icon.billing {
+	background: linear-gradient(135deg, var(--warning-color), #f57c00);
+}
+
+.quick-access-icon.prescription {
+	background: linear-gradient(135deg, var(--primary-color),
+		var(--primary-dark));
+}
+
+.quick-access-icon.support {
+	background: linear-gradient(135deg, #ec407a, #c2185b);
+}
+
+.quick-access-icon.profile {
+	background: linear-gradient(135deg, #26a69a, #00695c);
+}
+
+.quick-access-label {
+	font-weight: 500;
+	font-size: 0.9rem;
+}
+
+/* Appointment List Styles */
+.appointment-list {
+	max-height: 400px;
+	overflow-y: auto;
+}
+
+.appointment-item {
+	display: flex;
+	align-items: center;
+	padding: 1rem;
+	border-radius: 0.75rem;
+	margin-bottom: 0.75rem;
+	background: var(--light-bg);
+	transition: all 0.3s ease;
+	border-left: 4px solid var(--primary-color);
+}
+
+.appointment-item:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 12px rgba(126, 87, 194, 0.1);
+}
+
+.appointment-date-block {
+	text-align: center;
+	padding: 0.75rem;
+	background: var(--primary-color);
+	color: white;
+	border-radius: 0.5rem;
+	margin-right: 1rem;
+	min-width: 60px;
+}
+
+.appointment-day {
+	font-weight: 700;
+	font-size: 1.2rem;
+	line-height: 1;
+}
+
+.appointment-month {
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	opacity: 0.9;
+}
+
+.appointment-details {
+	flex: 1;
+}
+
+.appointment-time {
+	font-weight: 600;
+	color: var(--primary-dark);
+	margin-bottom: 0.25rem;
+}
+
+.appointment-doctor {
+	font-weight: 500;
+	margin-bottom: 0.25rem;
+}
+
+.appointment-department {
+	font-size: 0.85rem;
+	color: var(--text-muted);
+}
+
+.appointment-actions {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.appointment-status {
+	font-size: 0.75rem;
+	padding: 0.35rem 0.75rem;
+	border-radius: 50px;
+	font-weight: 500;
+}
+
+.status-scheduled {
+	background-color: rgba(66, 165, 245, 0.1);
+	color: var(--info-color);
+}
+
+.status-confirmed {
+	background-color: rgba(102, 187, 106, 0.1);
+	color: var(--success-color);
+}
+
+.status-cancelled {
+	background-color: rgba(239, 83, 80, 0.1);
+	color: var(--danger-color);
+}
+
+/* Bills Section */
+.bill-item {
+	display: flex;
+	justify-content: between;
+	align-items: center;
+	padding: 1rem;
+	border-radius: 0.75rem;
+	margin-bottom: 0.75rem;
+	background: var(--light-bg);
+	transition: all 0.3s ease;
+	border-left: 4px solid var(--warning-color);
+}
+
+.bill-item:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 12px rgba(255, 167, 38, 0.1);
+}
+
+.bill-info {
+	flex: 1;
+}
+
+.bill-id {
+	font-weight: 600;
+	color: var(--primary-dark);
+	margin-bottom: 0.25rem;
+}
+
+.bill-description {
+	font-size: 0.9rem;
+	color: var(--text-muted);
+	margin-bottom: 0.25rem;
+}
+
+.bill-date {
+	font-size: 0.8rem;
+	color: var(--text-muted);
+}
+
+.bill-amount {
+	text-align: right;
+	margin-left: 1rem;
+}
+
+.bill-total {
+	font-weight: 700;
+	font-size: 1.1rem;
+	color: var(--primary-dark);
+	margin-bottom: 0.25rem;
+}
+
+.bill-status {
+	font-size: 0.75rem;
+	padding: 0.25rem 0.5rem;
+	border-radius: 50px;
+	font-weight: 500;
+}
+
+.status-paid {
+	background-color: rgba(102, 187, 106, 0.1);
+	color: var(--success-color);
+}
+
+.status-pending {
+	background-color: rgba(255, 167, 38, 0.1);
+	color: var(--warning-color);
+}
+
+.status-overdue {
+	background-color: rgba(239, 83, 80, 0.1);
+	color: var(--danger-color);
+}
+
+.prescription-item {
+	display: flex;
+	align-items: flex-start;
+	padding: 1rem;
+	background: var(--light-bg);
+	border-radius: 0.75rem;
+	margin-bottom: 1rem;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+	border-left: 4px solid var(--accent-color);
+}
+
+.prescription-icon {
+	width: 40px;
+	height: 40px;
+	background: rgba(126, 87, 194, 0.1);
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 1rem;
+	color: var(--primary-color);
+	font-size: 1.1rem;
+}
+
+.prescription-details {
+	flex: 1;
+}
+
+.prescription-medicine {
+	font-weight: 600;
+	margin-bottom: 0.25rem;
+}
+
+.prescription-meta {
+	font-size: 0.85rem;
+	color: var(--text-muted);
+}
+
+.prescription-meta span {
+	margin-right: 1rem;
+}
+
+.empty-state {
+	background: rgba(255, 255, 255, 0.7);
+	border-radius: 0.75rem;
+	border: 1px dashed rgba(126, 87, 194, 0.2);
+	padding: 2.5rem 1rem;
+	text-align: center;
+	margin: 1rem 0;
+}
+
+.empty-state i {
+	font-size: 2.5rem;
+	color: var(--primary-light);
+	margin-bottom: 1rem;
+}
+
+.empty-state h5 {
+	color: var(--text-muted);
+	margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+	color: var(--text-muted);
+	font-size: 0.9rem;
+	margin-bottom: 0;
+}
+
+.btn-primary {
+	background-color: var(--primary-color);
+	border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+	background-color: var(--primary-dark);
+	border-color: var(--primary-dark);
+}
+
+.btn-outline-primary {
+	color: var(--primary-color);
+	border-color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+	background-color: var(--primary-color);
+	border-color: var(--primary-color);
+}
+
+/* Health Vitals Grid */
+.vitals-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+	gap: 1rem;
+	margin-top: 1rem;
+}
+
+.vital-item {
+	text-align: center;
+	padding: 1rem;
+	background: var(--light-bg);
+	border-radius: 0.75rem;
+	transition: all 0.3s ease;
+}
+
+.vital-item:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 12px rgba(126, 87, 194, 0.05);
+}
+
+.vital-icon {
+	font-size: 1.5rem;
+	margin-bottom: 0.5rem;
+	color: var(--primary-color);
+}
+
+.vital-value {
+	font-weight: 600;
+	color: var(--primary-dark);
+	margin-bottom: 0.25rem;
+}
+
+.vital-label {
+	font-size: 0.8rem;
+	color: var(--text-muted);
+}
+
+/* Chart Container */
+.chart-container {
+	position: relative;
+	height: 250px;
+	margin-top: 1rem;
+}
+
+/* Responsive adjustments */
+@media ( max-width : 992px) {
+	.sidebar {
+		transform: translateX(-100%);
+		position: fixed;
+		z-index: 1050;
+	}
+	.main-content {
+		margin-left: 0;
+	}
+	.sidebar.active {
+		transform: translateX(0);
+	}
+	.sidebar-overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: rgba(0, 0, 0, 0.5);
+		z-index: 1040;
+		display: none;
+	}
+	.sidebar-overlay.active {
+		display: block;
+	}
+	.quick-stats {
+		grid-template-columns: 1fr 1fr;
+	}
+	.quick-access-grid {
+		grid-template-columns: repeat(3, 1fr));
+	}
+	.dashboard-header {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1rem;
+	}
+	.dashboard-actions {
+		width: 100%;
+		display: flex;
+		gap: 0.5rem;
+	}
+	.dashboard-actions .btn {
+		flex: 1;
+		white-space: nowrap;
+	}
+}
+
+@media ( max-width : 768px) {
+	.quick-stats {
+		grid-template-columns: 1fr;
+	}
+	.quick-access-grid {
+		grid-template-columns: repeat(2, 1fr));
+	}
+	.main-content {
+		padding: 1.5rem;
+	}
+	.vitals-grid {
+		grid-template-columns: repeat(2, 1fr));
+	}
+	.appointment-item {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.appointment-date-block {
+		margin-bottom: 1rem;
+		margin-right: 0;
+	}
+	.appointment-actions {
+		margin-top: 1rem;
+		width: 100%;
+		justify-content: flex-end;
+	}
+	.bill-item {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.bill-amount {
+		margin-top: 1rem;
+		margin-left: 0;
+		width: 100%;
+		text-align: left;
+	}
+}
+
+@media ( max-width : 576px) {
+	.quick-access-grid {
+		grid-template-columns: 1fr;
+	}
+	.vitals-grid {
+		grid-template-columns: 1fr;
+	}
+	.dashboard-actions {
+		flex-direction: column;
+	}
+	.dashboard-actions .btn {
+		width: 100%;
+	}
+}
+
+/* Animation classes */
+.fade-in {
+	animation: fadeIn 0.5s ease-in-out;
+}
+
+@
+keyframes fadeIn {from { opacity:0;
+	transform: translateY(20px);
+}
+
+to {
+	opacity: 1;
+	transform: translateY(0);
+}
+}
+</style>
+</head>
+<body>
+	<!-- Sidebar -->
+	<aside class="sidebar">
+		<div class="sidebar-brand">
+			<!--  
+      <i class="fas fa-heartbeat fa-2x" style="color: #fff;"></i>
+      <h3>SHMS</h3>
+      -->
+		</div>
+
+		<!-- Patient Profile Section -->
+		<div class="patient-profile">
+			<img
+				src="https://ui-avatars.com/api/?name=Atharv&background=7e57c2&color=fff"
+				alt="Patient" class="patient-avatar">
+				<!-- th:src="@{'https://ui-avatars.com/api/?name=' + ${patient.name} + '&background=7e57c2&color=fff'}" -->
+			<h2 class="patient-name" th:text="${patient.name}">Atharv</h2>
+			<p class="patient-id" th:text="'ID: ' + ${patient.id}">ID: P12345</p>
+		</div>
+
+		<div class="sidebar-menu">
+			<div class="sidebar-item">
+				<a href="#" class="sidebar-link active"> <i
+					class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#profile" class="sidebar-link"> <i
+					class="fas fa-user-injured"></i> <span>My Profile</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#appointments" class="sidebar-link"> <i
+					class="fas fa-calendar-check"></i> <span>Appointments</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#prescriptions" class="sidebar-link"> <i
+					class="fas fa-prescription-bottle-alt"></i> <span>Prescriptions</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#medical-records" class="sidebar-link"> <i
+					class="fas fa-file-medical"></i> <span>Medical Records</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#billing" class="sidebar-link"> <i
+					class="fas fa-file-invoice-dollar"></i> <span>Billing</span>
+				</a>
+			</div>
+
+			<div class="sidebar-divider"></div>
+
+			<!-- 
+      <div class="sidebar-item">
+        <a href="#settings" class="sidebar-link">
+          <i class="fas fa-cog"></i>
+          <span>Settings</span>
+        </a>
+      </div>
+
+      <div class="sidebar-item">
+        <a href="#logout" class="sidebar-link">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+       -->
+		</div>
+	</aside>
+
+	<!-- Mobile Sidebar Overlay -->
+	<div class="sidebar-overlay"></div>
+
+	<!-- Main Content -->
+	<div class="main-content">
+		<div class="container-fluid">
+			<!-- Mobile Header with Toggle Button -->
+			<div class="d-lg-none mb-4">
+				<button class="btn btn-primary" id="sidebarToggle">
+					<i class="fas fa-bars"></i> Menu
+				</button>
+			</div>
+
+			<!-- Dashboard Header -->
+			<div class="dashboard-header">
+				<div class="dashboard-title">
+					<h1>Patient Dashboard</h1>
+					<p>
+						Welcome back, <span th:text="${patient.name}">Atharv</span>!
+					</p>
+				</div>
+				<div class="dashboard-actions">
+					<a th:href="@{/appointments/new}" class="btn btn-primary me-2">
+						<i class="fas fa-calendar-plus me-2"></i> New Appointment
+					</a>
+					<!--  
+					<button class="btn btn-outline-primary">
+						<i class="fas fa-download me-2"></i>Export Records
+					</button>
+					-->
+				</div>
+			</div>
+		</div>
+
+		<!-- Quick Stats -->
+		<div class="quick-stats">
+			<div class="stat-card fade-in">
+				<div class="stat-icon appointments">
+					<i class="fas fa-calendar-check"></i>
+				</div>
+				<div class="stat-value" th:text="${appointmentCount}">8</div>
+				<div class="stat-label">Total Appointments</div>
+			</div>
+
+			<div class="stat-card fade-in" style="animation-delay: 0.1s;">
+				<div class="stat-icon prescriptions">
+					<i class="fas fa-prescription-bottle-alt"></i>
+				</div>
+				<div class="stat-value" th:text="${prescriptionCount}">3</div>
+				<div class="stat-label">Active Prescriptions</div>
+			</div>
+
+			<div class="stat-card fade-in" style="animation-delay: 0.2s;">
+				<div class="stat-icon billing">
+					<i class="fas fa-file-invoice-dollar"></i>
+				</div>
+				<div class="stat-value" th:text="${billingCount}">2</div>
+				<div class="stat-label">Pending Bills</div>
+			</div>
+
+			<div class="stat-card fade-in" style="animation-delay: 0.3s;">
+				<div class="stat-icon visits">
+					<i class="fas fa-hospital-user"></i>
+				</div>
+				<div class="stat-value" th:text="${visitCount}">12</div>
+				<div class="stat-label">Total Visits</div>
+				
+			</div>
+
+			<div class="stat-card fade-in" style="animation-delay: 0.4s;">
+				<div class="stat-icon records">
+					<i class="fas fa-file-medical-alt"></i>
+				</div>
+				<div class="stat-value" th:text="${recordCount}">15</div>
+				<div class="stat-label">Medical Records</div>
+			</div>
+		</div>
+
+		<!-- Quick Access Section -->
+		<div class="section-container">
+			<h3 class="section-title">
+				<i class="fas fa-rocket"></i>Quick Access
+			</h3>
+			<div class="quick-access-grid">
+				<a href="#" class="quick-access-item">
+					<div class="quick-access-icon schedule">
+						<i class="fas fa-calendar-plus"></i>
+					</div>
+					<div class="quick-access-label">Schedule Appointment</div>
+				</a> <a href="#" class="quick-access-item">
+					<div class="quick-access-icon records">
+						<i class="fas fa-file-medical"></i>
+					</div>
+					<div class="quick-access-label">View Records</div>
+				</a> <a href="#" class="quick-access-item">
+					<div class="quick-access-icon billing">
+						<i class="fas fa-credit-card"></i>
+					</div>
+					<div class="quick-access-label">Pay Bills</div>
+				</a> <a href="#" class="quick-access-item">
+					<div class="quick-access-icon prescription">
+						<i class="fas fa-pills"></i>
+					</div>
+					<div class="quick-access-label">Prescriptions</div>
+				</a> <a href="#" class="quick-access-item">
+					<div class="quick-access-icon support">
+						<i class="fas fa-heartbeat"></i>
+					</div>
+					<div class="quick-access-label">Health Vitals</div>
+				</a> <a href="#" class="quick-access-item">
+					<div class="quick-access-icon profile">
+						<i class="fas fa-user-edit"></i>
+					</div>
+					<div class="quick-access-label">Edit Profile</div>
+				</a>
+			</div>
+		</div>
+
+		<div class="row">
+			<!-- Appointments Section -->
+			<div class="col-12">
+				<div class="section-container">
+					<h3 class="section-title">
+						<i class="fas fa-calendar-check"></i> Appointments <a href="#"
+							class="btn btn-sm btn-outline-primary">View All</a>
+					</h3>
+
+					<div th:if="${appointments.empty}" class="empty-state">
+						<i class="fas fa-calendar-times"></i>
+						<h5>No appointments scheduled</h5>
+						<p>You don't have any upcoming appointments</p>
+						<button class="btn btn-primary mt-2">Schedule Now</button>
+					</div>
+
+					<div class="appointment-list" th:unless="${appointments.empty}">
+						<div th:each="appointment, iterStat : ${appointments}"
+							th:if="${iterStat.index < 5}" class="appointment-item">
+							<div class="appointment-date-block">
+								<div class="appointment-day"
+									th:text="${#temporals.format(appointment.date, 'dd')}">15</div>
+								<div class="appointment-month"
+									th:text="${#temporals.format(appointment.date, 'MMM')}">Jun</div>
+							</div>
+							<div class="appointment-details">
+								<div class="appointment-time" th:text="${appointment.time}">10:30
+									AM</div>
+								<div class="appointment-doctor"
+									th:text="'Dr. ' + ${appointment.doctor.name}">Dr. Sarah
+									Johnson</div>
+								<div class="appointment-department"
+									th:text="${appointment.doctor.department.name}">Cardiology</div>
+							</div>
+							<div class="appointment-actions">
+								<span
+									th:classappend="${appointment.status == 'SCHEDULED'} ? 'appointment-status status-scheduled' : 
+                                              ${appointment.status == 'CONFIRMED'} ? 'appointment-status status-confirmed' : 
+                                              'appointment-status status-cancelled'"
+									th:text="${appointment.status}">SCHEDULED</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Health Vitals & Chart in One Row -->
+			<div class="row mt-4">
+				<!-- Health Vitals (smaller width) -->
+				<div class="col-lg-4 col-md-5">
+					<div class="section-container">
+						<h3 class="section-title">
+							<i class="fas fa-heartbeat"></i> Health Vitals
+						</h3>
+
+						<div class="vitals-grid">
+							<div class="vital-item">
+								<div class="vital-icon">
+									<i class="fas fa-weight"></i>
+								</div>
+								<div class="vital-value" th:text="${vitals.weight + ' kg'}">72
+									kg</div>
+								<div class="vital-label">Weight</div>
+							</div>
+
+							<div class="vital-item">
+								<div class="vital-icon">
+									<i class="fas fa-ruler-vertical"></i>
+								</div>
+								<div class="vital-value" th:text="${vitals.height + ' cm'}">175
+									cm</div>
+								<div class="vital-label">Height</div>
+							</div>
+
+							<div class="vital-item">
+								<div class="vital-icon">
+									<i class="fas fa-heart" style="color: var(--danger-color);"></i>
+								</div>
+								<div class="vital-value" th:text="${vitals.bloodPressure}">120/80</div>
+								<div class="vital-label">Blood Pressure</div>
+							</div>
+
+							<div class="vital-item">
+								<div class="vital-icon">
+									<i class="fas fa-thermometer-half"
+										style="color: var(--warning-color);"></i>
+								</div>
+								<div class="vital-value" th:text="${vitals.temperature + ' °C'}">36.6
+									°C</div>
+								<div class="vital-label">Temperature</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Chart (larger width) -->
+				<div class="col-lg-8 col-md-8">
+					<div class="section-container">
+						<div class="chart-container" style="height: 325px;">
+							<canvas id="vitalsChart"></canvas>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+
+
+
+			<div class="row mt-4">
+				<!-- Bills Section -->
+				<div class="col-lg-6">
+					<div class="section-container">
+						<h3 class="section-title">
+							<i class="fas fa-file-invoice-dollar"></i>Recent Bills <a
+								href="#" class="btn btn-sm btn-outline-primary">View All</a>
+						</h3>
+
+						<div th:if="${bills.empty}" class="empty-state">
+							<i class="fas fa-receipt"></i>
+							<h5>No bills available</h5>
+							<p>You don't have any pending bills</p>
+						</div>
+
+						<div class="bills-list" th:unless="${bills.empty}">
+							<div th:each="bill, iterStat : ${bills}"
+								th:if="${iterStat.index < 4}" class="bill-item">
+								<div class="bill-info">
+									<div class="bill-id" th:text="'Bill #' + ${bill.id}">Bill
+										#INV-2024-001</div>
+									<div class="bill-description" th:text="${bill.description}">Consultation
+										& Lab Tests</div>
+									<div class="bill-date"
+										th:text="'Due: ' + ${#temporals.format(bill.dueDate, 'MMM dd, yyyy')}">Due:
+										Jun 30, 2024</div>
+								</div>
+								<div class="bill-amount">
+									<div class="bill-total" th:text="'₹' + ${bill.amount}">₹125.00</div>
+									<span
+										th:classappend="${bill.status == 'PAID'} ? 'bill-status status-paid' : 
+                                       ${bill.status == 'PENDING'} ? 'bill-status status-pending' : 
+                                       'bill-status status-overdue'"
+										th:text="${bill.status}">PENDING</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Prescriptions Section -->
+				<div class="col-lg-6">
+					<div class="section-container">
+						<h3 class="section-title">
+							<i class="fas fa-prescription-bottle-alt"></i>Active
+							Prescriptions <a href="#" class="btn btn-sm btn-outline-primary">View
+								All</a>
+						</h3>
+
+						<div th:if="${prescriptions.empty}" class="empty-state">
+							<i class="fas fa-prescription-bottle"></i>
+							<h5>No active prescriptions</h5>
+							<p>You don't have any current prescriptions</p>
+						</div>
+
+						<div class="prescription-list" th:unless="${prescriptions.empty}">
+							<div th:each="prescription, iterStat : ${prescriptions}"
+								th:if="${iterStat.index < 4}" class="prescription-item">
+								<div class="prescription-icon">
+									<i class="fas fa-pills"></i>
+								</div>
+								<div class="prescription-details">
+									<div class="prescription-medicine"
+										th:text="${prescription.medicine}">Amoxicillin 500mg</div>
+									<div class="prescription-meta">
+										<span th:text="'Dosage: ' + ${prescription.dosage}">Dosage:
+											1 tablet</span> <span
+											th:text="'Duration: ' + ${prescription.duration}">Duration:
+											7 days</span>
+									</div>
+									<div class="prescription-meta">
+										<span th:text="'Refills: ' + ${prescription.refills}">Refills:
+											2 left</span> <span
+											th:text="'Prescribed: ' + ${#temporals.format(prescription.prescribedDate, 'MMM dd')}">Prescribed:
+											Jun 10</span>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+		// Sidebar toggle for mobile
+		document.getElementById('sidebarToggle').addEventListener(
+				'click',
+				function() {
+					document.querySelector('.sidebar').classList
+							.toggle('active');
+					document.querySelector('.sidebar-overlay').classList
+							.toggle('active');
+				});
+
+		document.querySelector('.sidebar-overlay').addEventListener(
+				'click',
+				function() {
+					this.classList.remove('active');
+					document.querySelector('.sidebar').classList
+							.remove('active');
+				});
+
+		// Initialize health vitals chart
+		document
+				.addEventListener(
+						'DOMContentLoaded',
+						function() {
+							const ctx = document.getElementById('vitalsChart')
+									.getContext('2d');
+
+							// Sample data - in a real app, this would come from your Thymeleaf model
+						const vitalsData = {
+    labels: [
+        'Jan (2024)', 'Feb (2024)', 'Mar (2024)', 'Apr (2024)', 'May (2024)', 'Jun (2024)', 'Jul (2024)', 'Aug (2024)', 'Sep (2024)', 'Oct (2024)',
+        'Nov (2024)', 'Dec (2024)', 'Jan (2025)', 'Feb (2025)', 'Mar (2025)',
+        'Apr (2025)', 'May (2025)', 'Jun (2025)', 'Jul (2025)',
+        'Aug (2025)', 'Sep (2025)'
+    ],
+    datasets: [
+        {
+            label: 'Weight (kg)',
+            data: [74, 73, 71, 70, 67, 69, 71, 73, 74, 73, 72, 71, 71, 72, 73, 74, 73, 72, 72, 73, 74],
+            borderColor: '#7e57c2',
+            backgroundColor: 'rgba(126, 87, 194, 0.1)',
+            tension: 0.3,
+            fill: true
+        },
+        {
+            label: 'Systolic BP',
+            data: [125, 128, 140, 148, 144, 138, 132, 128, 124, 123, 122, 120, 119, 121, 123, 122, 121, 120, 122, 124, 123],
+            borderColor: '#ef5350',
+            backgroundColor: 'rgba(239, 83, 80, 0.1)',
+            tension: 0.3,
+            fill: true
+        },
+        {
+            label: 'Diastolic BP',
+            data: [82, 84, 80, 88, 93, 90, 85, 79, 77, 81, 80, 78, 77, 79, 80, 81, 80, 78, 79, 81, 80],
+            borderColor: '#42a5f5',
+            backgroundColor: 'rgba(66, 165, 245, 0.1)',
+            tension: 0.3,
+            fill: true
+        },
+        {
+            label: 'Temperature (°C)',
+            data: [36.8, 36.7, 36.6, 36.5, 36.7, 36.6, 36.7, 36.8, 36.6, 36.5, 36.6, 36.7, 36.6, 36.7, 36.8, 36.7, 36.6, 36.6, 36.7, 36.8, 36.7],
+            borderColor: '#ffa726',
+            backgroundColor: 'rgba(255, 167, 38, 0.1)',
+            tension: 0.3,
+            fill: true
+        }
+    ]
+};
+
+const vitalsChart = new Chart(ctx, {
+    type: 'line',
+    data: vitalsData,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'top',
+            },
+            tooltip: {
+                mode: 'index',
+                intersect: false,
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: false,
+                suggestedMin: 30
+            }
+        },
+        interaction: {
+            mode: 'nearest',
+            axis: 'x',
+            intersect: false
+        }
+    }
+});
+
+							// In a real app, you would pass the data from your Thymeleaf model like this:
+							// const vitalsData = {
+							//   labels: /*[[${vitalsChartLabels}]]*/ [],
+							//   datasets: /*[[${vitalsChartData}]]*/ []
+							// };
+						});
+	</script>
+</body>
+</html>

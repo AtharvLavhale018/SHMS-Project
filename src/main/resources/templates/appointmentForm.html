@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Appointment Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #a8e6cf 0%, #7fcdcd 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%) !important;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 2rem;
+            border: none;
+        }
+        
+        .card-header h4 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-floating {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #81c784;
+            box-shadow: 0 0 0 0.2rem rgba(129, 199, 132, 0.25);
+            transform: translateY(-2px);
+        }
+        
+        .form-floating > label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 0.875rem 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(129, 199, 132, 0.4);
+            background: linear-gradient(135deg, #6ba76c 0%, #5aa05d 100%);
+        }
+        
+        .form-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #81c784;
+            z-index: 10;
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-section {
+            background: rgba(129, 199, 132, 0.08);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            color: #66bb6a;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-container {
+            text-align: center;
+            padding-top: 1rem;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-lg">
+                <div class="card-header text-white">
+                    <h4 th:text="${appointment.id == null ? 'Book New Appointment' : 'Edit Appointment'}">
+                        <i class="fas fa-calendar-plus"></i>
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <div th:fragment="appointmentFormContent">
+                        <form th:action="@{/appointments}" th:object="${appointment}" method="post">
+                             <input type="hidden" th:field="*{id}" />
+                            <!-- Date & Time Section -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-clock"></i>
+                                    Schedule Details
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="date" class="form-control" th:field="*{date}" id="appointmentDate" placeholder="Select Date">
+                                            <label for="appointmentDate">
+                                                <i class="fas fa-calendar-day me-2"></i>Appointment Date
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="time" class="form-control" th:field="*{time}" id="appointmentTime" placeholder="Select Time">
+                                            <label for="appointmentTime">
+                                                <i class="fas fa-clock me-2"></i>Appointment Time
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- People Section -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-users"></i>
+                                    Participants
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <select class="form-select" th:field="*{doctor.id}" id="doctorSelect">
+                                                <option value="">Choose Doctor</option>
+                                                <option th:each="doc : ${doctors}" th:value="${doc.id}" th:text="${doc.name}"></option>
+                                            </select>
+                                            <label for="doctorSelect">
+                                                <i class="fas fa-user-md me-2"></i>Select Doctor
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <select class="form-select" th:field="*{patient.id}" id="patientSelect">
+                                                <option value="">Choose Patient</option>
+                                                <option th:each="pat : ${patients}" th:value="${pat.id}" th:text="${pat.name}"></option>
+                                            </select>
+                                            <label for="patientSelect">
+                                                <i class="fas fa-user me-2"></i>Select Patient
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Description Section -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-file-medical-alt"></i>
+                                    Appointment Details
+                                </div>
+                                <div class="form-floating">
+                                    <textarea class="form-control" th:field="*{description}" id="appointmentDescription" 
+                                             placeholder="Enter appointment description, symptoms, or notes..."></textarea>
+                                    <label for="appointmentDescription">
+                                        <i class="fas fa-notes-medical me-2"></i>Description
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="btn-container">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save me-2"></i>
+                                    Save Appointment
+                                </button>
+                            </div>
+                        </form>
+                    </div> 
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Set minimum date to today
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('appointmentDate');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+        
+        // Add smooth animations to form interactions
+        const formElements = document.querySelectorAll('.form-control, .form-select');
+        formElements.forEach(element => {
+            element.addEventListener('focus', function() {
+                this.style.transform = 'translateY(-2px)';
+            });
+            
+            element.addEventListener('blur', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    });
+</script>
+</body>
+</html>

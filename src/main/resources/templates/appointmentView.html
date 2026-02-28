@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Appointment Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Appointment Details</h2>
+    <table class="table table-bordered">
+        <tr>
+            <th>ID</th>
+            <td th:text="${appointment.id}">1</td>
+        </tr>
+        <tr>
+            <th>Doctor</th>
+            <td th:text="${appointment.doctor.name}"></td>
+        </tr>
+        <tr>
+            <th>Patient</th>
+            <td th:text="${appointment.patient.name}"></td>
+        </tr>
+        <tr>
+            <th>Date</th>
+            <td th:text="${appointment.date}"></td>
+        </tr>
+        <tr>
+            <th>Time</th>
+            <td th:text="${appointment.time}"></td>
+        </tr>
+        <tr>
+            <th>Description</th>
+            <td th:text="${appointment.description}"></td>
+        </tr>
+    </table>
+    <a th:href="@{/appointments}" class="btn btn-primary mb-3">Back to List</a>
+</div>
+</body>
+</html>

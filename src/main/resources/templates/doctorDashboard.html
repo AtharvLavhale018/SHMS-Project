@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Dashboard | SHMS</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+	--primary-color: #34a853;
+	--secondary-color: #2d9348;
+	--accent-color: #fbbc05;
+	--light-bg: #f5fbf7;
+	--card-bg: #ffffff;
+	--text-color: #3a3a3a;
+	--text-muted: #6c757d;
+	--sidebar-width: 280px;
+}
+
+body {
+	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	background-color: var(--light-bg);
+	color: var(--text-color);
+	line-height: 1.6;
+	display: flex;
+	min-height: 100vh;
+}
+
+/* Sidebar Styles */
+.sidebar {
+	width: var(--sidebar-width);
+	background: linear-gradient(180deg, var(--primary-color),
+		var(--secondary-color));
+	color: white;
+	position: fixed;
+	height: 100vh;
+	padding: 1.5rem 0;
+	box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+	transition: all 0.3s ease;
+	z-index: 1000;
+	overflow-y: auto;
+}
+
+html, body {
+	height: 100%;
+	overflow-y: auto;
+}
+
+.sidebar-brand {
+	padding: 0 1.5rem;
+	margin-bottom: 2rem;
+	display: flex;
+	align-items: center;
+}
+
+.sidebar-brand img {
+	height: 40px;
+	margin-right: 0.75rem;
+}
+
+.sidebar-brand h3 {
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+.sidebar-menu {
+	padding: 0 1rem;
+}
+
+.sidebar-item {
+	margin-bottom: 0.5rem;
+}
+
+.sidebar-link {
+	display: flex;
+	align-items: center;
+	padding: 0.75rem 1rem;
+	color: rgba(255, 255, 255, 0.8);
+	border-radius: 0.5rem;
+	transition: all 0.3s ease;
+	text-decoration: none;
+}
+
+.sidebar-link:hover, .sidebar-link.active {
+	background: rgba(255, 255, 255, 0.1);
+	color: white;
+}
+
+.sidebar-link i {
+	margin-right: 0.75rem;
+	font-size: 1.1rem;
+	width: 24px;
+	text-align: center;
+}
+
+.sidebar-divider {
+	border-top: 1px solid rgba(255, 255, 255, 0.1);
+	margin: 1.5rem 0;
+}
+
+.stats-icon.upcoming i {
+	color: #89d2ee;
+}
+
+.stats-icon.diagnosis i {
+	color: #4caf50;
+}
+
+.doctor-profile {
+	padding: 1.5rem;
+	text-align: center;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+	margin-bottom: 1rem;
+}
+
+.doctor-avatar {
+	width: 80px;
+	height: 80px;
+	border-radius: 50%;
+	object-fit: cover;
+	border: 3px solid rgba(255, 255, 255, 0.2);
+	margin-bottom: 1rem;
+}
+
+.doctor-name {
+	font-weight: 600;
+	margin-bottom: 0.25rem;
+}
+
+.doctor-id {
+	font-size: 0.85rem;
+	opacity: 0.8;
+}
+
+.main-content {
+	flex: 1;
+	margin-left: var(--sidebar-width);
+	padding: 2rem;
+	transition: all 0.3s ease;
+}
+
+.dashboard-header {
+	background: linear-gradient(135deg, var(--primary-color),
+		var(--secondary-color));
+	color: white;
+	padding: 1.5rem 2rem;
+	border-radius: 0.75rem;
+	box-shadow: 0 4px 20px rgba(52, 168, 83, 0.15);
+	margin-bottom: 2rem;
+}
+
+.stats-card {
+	background: var(--card-bg);
+	border-radius: 0.75rem;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+	padding: 1.5rem;
+	margin-bottom: 1.5rem;
+	height: 100%;
+	transition: transform 0.2s ease;
+}
+
+.stats-card:hover {
+	transform: translateY(-5px);
+}
+
+.stats-icon {
+	width: 50px;
+	height: 50px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.5rem;
+	margin-bottom: 1rem;
+}
+
+.stats-icon.patients {
+	background: rgba(52, 168, 83, 0.1);
+	color: var(--primary-color);
+}
+
+.stats-icon.appointments {
+	background: rgba(251, 188, 5, 0.1);
+	color: var(--accent-color);
+}
+
+.stats-icon.reports {
+	background: rgba(66, 133, 244, 0.1);
+	color: #4285f4;
+}
+
+.stats-icon.urgent {
+	background: rgba(234, 67, 53, 0.1);
+	color: #ea4335;
+}
+
+.section-container {
+	background: var(--card-bg);
+	border-radius: 0.75rem;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+	margin-bottom: 2rem;
+	padding: 1.5rem 2rem;
+}
+
+.section-title {
+	color: var(--primary-color);
+	position: relative;
+	padding-bottom: 0.75rem;
+	margin-bottom: 1.75rem;
+	font-weight: 600;
+}
+
+.section-title:after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 50px;
+	height: 3px;
+	background: linear-gradient(90deg, var(--primary-color),
+		var(--accent-color));
+	border-radius: 3px;
+}
+
+.quick-action-card {
+	background: var(--card-bg);
+	border-radius: 0.75rem;
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+	padding: 1.5rem;
+	height: 100%;
+	transition: all 0.3s ease;
+	border-left: 4px solid var(--primary-color);
+}
+
+.quick-action-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+}
+
+.quick-action-icon {
+	width: 50px;
+	height: 50px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.5rem;
+	margin-bottom: 1rem;
+	background: rgba(52, 168, 83, 0.1);
+	color: var(--primary-color);
+}
+
+.task-item {
+	display: flex;
+	align-items: center;
+	padding: 1rem;
+	background: var(--card-bg);
+	border-radius: 0.5rem;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+	margin-bottom: 1rem;
+	border-left: 4px solid #ddd;
+}
+
+.task-item.urgent {
+	border-left-color: #ea4335;
+}
+
+.task-item.high {
+	border-left-color: #fbbc05;
+}
+
+.task-item.normal {
+	border-left-color: #34a853;
+}
+
+.task-checkbox {
+	margin-right: 1rem;
+	width: 20px;
+	height: 20px;
+}
+
+.task-content {
+	flex: 1;
+}
+
+.task-title {
+	font-weight: 500;
+	margin-bottom: 0.25rem;
+}
+
+.task-due {
+	font-size: 0.85rem;
+	color: var(--text-muted);
+}
+
+.task-priority {
+	font-size: 0.75rem;
+	padding: 0.25rem 0.5rem;
+	border-radius: 50px;
+	margin-left: 1rem;
+}
+
+.priority-urgent {
+	background: #ffebee;
+	color: #ea4335;
+}
+
+.priority-high {
+	background: #fff8e1;
+	color: #f57c00;
+}
+
+.priority-normal {
+	background: #e8f5e9;
+	color: #34a853;
+}
+
+.appointment-card {
+	background: var(--card-bg);
+	border-radius: 0.5rem;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+	border-left: 4px solid var(--primary-color);
+	padding: 1.25rem;
+	margin-bottom: 1.25rem;
+}
+
+.patient-list-item {
+	background: var(--card-bg);
+	border-radius: 0.5rem;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+	padding: 1rem;
+	margin-bottom: 1rem;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.patient-list-item:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.vitals-form .form-control {
+	border-radius: 0.5rem;
+	border: 1px solid #ddd;
+	padding: 0.75rem;
+}
+
+.vitals-form label {
+	font-weight: 500;
+	color: var(--text-color);
+	margin-bottom: 0.5rem;
+}
+
+.modal-content {
+	border-radius: 0.75rem;
+	border: none;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+	background: linear-gradient(135deg, var(--primary-color),
+		var(--secondary-color));
+	color: white;
+	border-radius: 0.75rem 0.75rem 0 0;
+}
+
+.btn-primary {
+	background-color: var(--primary-color);
+	border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+	background-color: var(--secondary-color);
+	border-color: var(--secondary-color);
+}
+
+.btn-outline-primary {
+	color: var(--primary-color);
+	border-color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+	background-color: var(--primary-color);
+	border-color: var(--primary-color);
+}
+
+.completed {
+	text-decoration: line-through;
+	color: var(--text-muted);
+}
+
+.appointment-card.status-pending {
+	border-left-color: #ffc107 !important;
+}
+
+.appointment-card.status-completed {
+	border-left-color: #28a745 !important;
+}
+
+.appointment-card.status-cancelled {
+	border-left-color: #dc3545 !important;
+	opacity: 0.7;
+}
+
+.toast-notification {
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+	border-radius: 0.5rem;
+}
+
+.status-btn {
+	margin-right: 5px;
+	transition: all 0.2s ease;
+}
+
+.status-btn:disabled {
+	opacity: 0.7;
+}
+
+/* Responsive adjustments */
+@media ( max-width : 992px) {
+	.sidebar {
+		transform: translateX(-100%);
+		position: fixed;
+		z-index: 1050;
+	}
+	.main-content {
+		margin-left: 0;
+	}
+	.sidebar.active {
+		transform: translateX(0);
+	}
+	.sidebar-overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: rgba(0, 0, 0, 0.5);
+		z-index: 1040;
+		display: none;
+	}
+	.sidebar-overlay.active {
+		display: block;
+	}
+}
+</style>
+</head>
+<body>
+	<!-- Sidebar -->
+	<aside class="sidebar">
+		<div class="sidebar-brand">
+			<h3>
+				<i class="fas fa-hospital me-2"></i>SHMS
+			</h3>
+		</div>
+
+		<!-- Doctor Profile Section -->
+		<div class="doctor-profile">
+			<h2 class="doctor-name"
+				th:text="${doctor != null ? doctor.name : 'Doctor not found'}">Dr.
+				John Smith</h2>
+			<p class="doctor-id"
+				th:text="'ID: ' + ${doctor != null ? doctor.id : 'Doctor not found'}">ID:
+				D12345</p>
+		</div>
+
+		<div class="sidebar-menu">
+			<div class="sidebar-item">
+				<a href="#" class="sidebar-link active"> <i
+					class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#patients" class="sidebar-link"> <i
+					class="fas fa-user-injured"></i> <span>Patients</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#appointments" class="sidebar-link"> <i
+					class="fas fa-calendar-check"></i> <span>Appointments</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#prescriptions" class="sidebar-link"> <i
+					class="fas fa-prescription-bottle-alt"></i> <span>Prescriptions</span>
+				</a>
+			</div>
+
+			<div class="sidebar-divider"></div>
+
+			<div class="sidebar-item">
+				<a href="#tasks" class="sidebar-link"> <i class="fas fa-tasks"></i>
+					<span>Tasks</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#reports" class="sidebar-link"> <i
+					class="fas fa-chart-line"></i> <span>Reports</span>
+				</a>
+			</div>
+
+			<div class="sidebar-divider"></div>
+
+
+			<div class="sidebar-item">
+				<a href="#" class="sidebar-link"> <i class="fas fa-sign-out-alt"></i>
+					<span>Logout</span>
+				</a>
+			</div>
+		</div>
+	</aside>
+
+	<!-- Mobile Sidebar Overlay -->
+	<div class="sidebar-overlay"></div>
+
+	<!-- Main Content -->
+	<div class="main-content">
+		<div class="container-fluid py-4">
+			<!-- Mobile Header with Toggle Button -->
+			<div class="d-lg-none mb-4">
+				<button class="btn btn-primary" id="sidebarToggle">
+					<i class="fas fa-bars"></i>
+				</button>
+			</div>
+
+			<!-- Dashboard Header -->
+			<div class="dashboard-header">
+				<div class="row align-items-center">
+					<div class="col-md-8">
+						<h1 class="h2 mb-2">
+							<i class="fas fa-stethoscope me-3"></i>Doctor Dashboard
+						</h1>
+						<p class="mb-0 opacity-85">
+							<i class="fas fa-calendar-day me-2"></i>Today : <span
+								th:text="${#temporals.format(#temporals.createNow(), 'dd MMMM yyyy')}"></span>
+						</p>
+					</div>
+					<div class="col-md-4 text-md-end">
+						<p class="mb-1">
+							<strong><i class="fas fa-user-md me-2"></i>Department :
+							</strong> <span
+								th:text="${doctor != null ? doctor.department.name : 'Department not found'}">Cardiology</span>
+						</p>
+					</div>
+				</div>
+			</div>
+
+			<!-- Stats Overview -->
+			<div class="row mb-4">
+				<div class="col-md-3 col-sm-6">
+					<div class="stats-card">
+						<div class="stats-icon patients">
+							<i class="fas fa-user-injured"></i>
+						</div>
+						<h3 th:text="${patientCount}">42</h3>
+						<p class="text-muted mb-0">Total Patients</p>
+					</div>
+				</div>
+				<div class="col-md-3 col-sm-6">
+					<div class="stats-card">
+						<div class="stats-icon appointments">
+							<i class="fas fa-calendar-check"></i>
+						</div>
+						<h3 th:text="${todaysAppointmentsCount}">8</h3>
+						<p class="text-muted mb-0">Today's Appointments</p>
+					</div>
+				</div>
+				<div class="col-md-3 col-sm-6">
+					<div class="stats-card">
+						<div class="stats-icon upcoming">
+							<i class="fas fa-clock"></i>
+						</div>
+						<h3 th:text="${upcomingAppointmentsCount}">5</h3>
+						<p class="text-muted mb-0">Upcoming (Next 24 hrs)</p>
+					</div>
+				</div>
+
+				<!-- Most Common Diagnosis Today -->
+				<div class="col-md-3 col-sm-6">
+					<div class="stats-card">
+						<div class="stats-icon diagnosis">
+							<i class="fas fa-stethoscope"></i>
+						</div>
+						<h5 th:text="${mostCommonDiagnosis}">Fever</h5>
+						<p class="text-muted mb-0">Most Common Diagnosis</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="row">
+				<!-- Left Column -->
+				<div class="col-lg-14">
+					<!-- Today's Appointments -->
+					<div class="section-container mb-4" id="appointments">
+						<div
+							class="d-flex justify-content-between align-items-center mb-4">
+							<h3 class="section-title mb-0">
+								<i class="fas fa-calendar-day me-3"></i>Today's Appointments
+							</h3>
+							<a
+								th:href="@{/doctorDash/doctor/{id}/appointments(id=${doctor.id})}"
+								class="btn btn-outline-primary btn-sm">View All </a>
+						</div>
+
+						<div th:if="${appointments.empty}" class="empty-state">
+							<i class="fas fa-calendar-times fa-2x text-muted mb-3"></i>
+							<h5 class="text-muted mb-2">No appointments today</h5>
+							<p class="text-muted small mb-0">You have no appointments
+								scheduled for today</p>
+						</div>
+
+						<div th:each="appointment : ${appointments}">
+							<div class="appointment-card">
+								<div class="row align-items-center">
+									<div class="col-md-3">
+										<div class="d-flex align-items-center">
+											<i class="far fa-clock text-muted me-3"></i>
+											<div>
+												<div class="text-muted small">Time</div>
+												<div th:text="${appointment.time}">10:00 AM</div>
+											</div>
+										</div>
+									</div>
+									<div class="col-md-3">
+										<div class="d-flex align-items-center">
+											<i class="fas fa-user-injured text-muted me-3"></i>
+											<div>
+												<div class="text-muted small">Patient</div>
+												<div th:text="${appointment.patient.name}">John Doe</div>
+											</div>
+										</div>
+									</div>
+									<div class="col-md-3">
+										<div class="d-flex align-items-center">
+											<i class="fas fa-stethoscope text-muted me-3"></i>
+											<div>
+												<div class="text-muted small">Reason</div>
+												<div th:text="${appointment.description}">Follow-up</div>
+											</div>
+										</div>
+									</div>
+									<div class="col-md-3 text-md-end">
+										<button class="btn btn-primary btn-sm" data-bs-toggle="modal"
+											data-bs-target="#vitalsModal">
+											<i class="fas fa-heartbeat me-1"></i> Add Vitals
+										</button>
+
+										<!-- Status Buttons -->
+										<div class="mt-2">
+											<button class="btn btn-warning btn-sm status-btn"
+												th:data-appointment-id="${appointment.id}"
+												data-status="PENDING" onclick="updateStatus(this)">Pending</button>
+
+											<button class="btn btn-success btn-sm status-btn"
+												th:data-appointment-id="${appointment.id}"
+												data-status="COMPLETED" onclick="updateStatus(this)">Completed</button>
+											<button class="btn btn-danger btn-sm status-btn"
+												th:data-appointment-id="${appointment.id}"
+												data-status="CANCELLED" onclick="updateStatus(this)">Cancelled</button>
+										</div>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Patients List -->
+				<div class="table-responsive">
+					<table class="table table-hover">
+						<thead>
+							<tr>
+								<th>Patient Name</th>
+								<th>Age</th>
+								<th>Last Visit</th>
+								<th>Status</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- Check if patients list exists and is not empty -->
+							<tr th:if="${patients != null and !patients.empty}"
+								th:each="patient : ${patients}">
+								<td th:text="${patient.name}">John Doe</td>
+								<td th:text="${patient.age}">42</td>
+								<td
+									th:text="${#temporals.format(patient.lastVisit, 'MMM dd, yyyy')}">Jun
+									15, 2023</td>
+								<td><span class="badge bg-success"
+									th:if="${patient.active}">Active</span> <span
+									class="badge bg-secondary" th:unless="${patient.active}">Inactive</span>
+								</td>
+								<td>
+									<button class="btn btn-sm btn-outline-primary view-history-btn"
+										th:data-patient-id="${patient.id}"
+										th:data-patient-name="${patient.name}"
+										th:data-patient-age="${patient.age}"
+										th:data-patient-lastvisit="${#temporals.format(patient.lastVisit, 'MMM dd, yyyy')}">
+										<i class="fas fa-history"></i> History
+									</button>
+								</td>
+							</tr>
+							<!-- Show message if no patients -->
+							<tr th:if="${patients == null or patients.empty}">
+								<td colspan="5" class="text-center text-muted"><i
+									class="fas fa-users fa-2x mb-2"></i><br> No patients found
+									for this doctor</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<!-- Right Column -->
+		<div class="col-lg-14">
+			<!-- Quick Actions -->
+			<div class="section-container mb-4">
+				<h3 class="section-title">
+					<i class="fas fa-bolt me-3"></i>Quick Actions
+				</h3>
+				<div class="row">
+					<div class="col-sm-6 mb-3">
+						<div class="quick-action-card text-center">
+							<div class="quick-action-icon mx-auto">
+								<i class="fas fa-heartbeat"></i>
+							</div>
+							<h5>Add Vitals</h5>
+							<button class="btn btn-primary btn-sm mt-2"
+								data-bs-toggle="modal" data-bs-target="#vitalsModal">Open</button>
+						</div>
+					</div>
+					<div class="col-sm-6 mb-3">
+						<div class="quick-action-card text-center">
+							<div class="quick-action-icon mx-auto">
+								<i class="fas fa-prescription"></i>
+							</div>
+							<h5>Write Prescription</h5>
+							<button class="btn btn-primary btn-sm mt-2"
+								data-bs-toggle="modal" data-bs-target="#prescriptionModal">Open</button>
+						</div>
+					</div>
+					<div class="col-sm-6 mb-3">
+						<div class="quick-action-card text-center">
+							<div class="quick-action-icon mx-auto">
+								<i class="fas fa-history"></i>
+							</div>
+							<h5>Patient History</h5>
+							<button class="btn btn-primary btn-sm mt-2"
+								data-bs-toggle="modal" data-bs-target="#patientHistoryModal">Open</button>
+						</div>
+					</div>
+					<div class="col-sm-6 mb-3">
+						<div class="quick-action-card text-center">
+							<div class="quick-action-icon mx-auto">
+								<i class="fas fa-notes-medical"></i>
+							</div>
+							<h5>Clinical Notes</h5>
+							<button class="btn btn-primary btn-sm mt-2"
+								data-bs-toggle="modal" data-bs-target="#clinicalNotesModal">Open</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Task Reminders -->
+			<div class="section-container" id="tasks">
+				<div class="d-flex justify-content-between align-items-center mb-4">
+					<h3 class="section-title mb-0">
+						<i class="fas fa-tasks me-3"></i>Task Reminders
+					</h3>
+					<button class="btn btn-outline-primary btn-sm"
+						data-bs-toggle="modal" data-bs-target="#addTaskModal">
+						<i class="fas fa-plus"></i> Add
+					</button>
+				</div>
+
+				<div class="task-item urgent">
+					<input type="checkbox" class="task-checkbox">
+					<div class="task-content">
+						<div class="task-title">Review patient lab results</div>
+						<div class="task-due">Due: Today, 2:00 PM</div>
+					</div>
+					<span class="task-priority priority-urgent">Urgent</span>
+				</div>
+
+				<div class="task-item high">
+					<input type="checkbox" class="task-checkbox">
+					<div class="task-content">
+						<div class="task-title">Follow up with Mrs. Johnson</div>
+						<div class="task-due">Due: Tomorrow, 10:00 AM</div>
+					</div>
+					<span class="task-priority priority-high">High</span>
+				</div>
+
+				<div class="task-item normal">
+					<input type="checkbox" class="task-checkbox">
+					<div class="task-content">
+						<div class="task-title">Update patient records</div>
+						<div class="task-due">Due: Jun 20, 2023</div>
+					</div>
+					<span class="task-priority priority-normal">Normal</span>
+				</div>
+
+				<div class="task-item normal completed">
+					<input type="checkbox" class="task-checkbox" checked>
+					<div class="task-content">
+						<div class="task-title">Prepare weekly report</div>
+						<div class="task-due">Completed: Jun 15, 2023</div>
+					</div>
+					<span class="task-priority priority-normal">Normal</span>
+				</div>
+			</div>
+		</div>
+	</div>
+	</div>
+	</div>
+
+	<!-- Vitals Modal -->
+	<div class="modal fade" id="vitalsModal" tabindex="-1"
+		aria-labelledby="vitalsModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="vitalsModalLabel">
+						<i class="fas fa-heartbeat me-2"></i>Record Patient Vitals
+					</h5>
+					<button type="button" class="btn-close btn-close-white"
+						data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<form class="vitals-form">
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								<label for="bloodPressure">Blood Pressure</label> <input
+									type="text" class="form-control" id="bloodPressure"
+									placeholder="e.g., 120/80 mmHg">
+							</div>
+							<div class="col-md-6 mb-3">
+								<label for="heartRate">Heart Rate</label> <input type="number"
+									class="form-control" id="heartRate" placeholder="e.g., 72 bpm">
+							</div>
+							<div class="col-md-6 mb-3">
+								<label for="temperature">Temperature</label> <input
+									type="number" class="form-control" id="temperature"
+									placeholder="e.g., 37 °C">
+							</div>
+							<div class="col-md-6 mb-3">
+								<label for="oxygenLevel">Oxygen Level</label> <input
+									type="number" class="form-control" id="oxygenLevel"
+									placeholder="e.g., 98%">
+							</div>
+							<div class="col-md-6 mb-3">
+								<label for="respiratoryRate">Respiratory Rate</label> <input
+									type="number" class="form-control" id="respiratoryRate"
+									placeholder="e.g., 16 breaths/min">
+							</div>
+							<div class="col-md-6 mb-3">
+								<label for="weight">Weight</label> <input type="number"
+									class="form-control" id="weight" placeholder="e.g., 68 kg">
+							</div>
+							<div class="col-12 mb-3">
+								<label for="vitalsNotes">Notes</label>
+								<textarea class="form-control" id="vitalsNotes" rows="3"
+									placeholder="Additional notes..."></textarea>
+							</div>
+						</div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary"
+						data-bs-dismiss="modal">Cancel</button>
+					<button type="button" class="btn btn-primary">Save Vitals</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Prescription Modal -->
+	<div class="modal fade" id="prescriptionModal" tabindex="-1"
+		aria-labelledby="prescriptionModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="prescriptionModalLabel">
+						<i class="fas fa-prescription me-2"></i>Write Prescription
+					</h5>
+					<button type="button" class="btn-close btn-close-white"
+						data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<form>
+						<div class="row g-3">
+							<!-- Select Patient -->
+							<div class="col-12 col-md-6">
+								<label for="patientSelect" class="form-label">Select
+									Patient</label> <select class="form-select" id="patientSelect">
+									<option selected disabled>Choose patient...</option>
+									<option th:each="patient : ${patients}"
+										th:value="${patient.id}" th:text="${patient.name}"
+										th:selected="${prescription != null} ? ${prescription.patient.id} == ${patient.id} : false">
+										Patient Name</option>
+								</select>
+							</div>
+
+							<!-- Medication -->
+							<div class="col-12 col-md-6">
+								<label for="medication" class="form-label">Medication
+									Name</label> <input type="text" class="form-control" id="medication"
+									th:value="${prescription != null} ? ${prescription.medicines} : ''"
+									placeholder="Medication name">
+							</div>
+
+							<!-- Dosage -->
+							<div class="col-12 col-md-4">
+								<label for="dosage" class="form-label">Dosage</label> <input
+									type="text" class="form-control" id="dosage"
+									th:value="${prescription != null} ? ${prescription.dosage} : ''"
+									placeholder="e.g., 500mg">
+							</div>
+
+							<!-- Frequency -->
+							<div class="col-12 col-md-4">
+								<label for="frequency" class="form-label">Frequency</label> <input
+									type="text" class="form-control" id="frequency"
+									th:value="${prescription != null} ? ${prescription.frequency} : ''"
+									placeholder="e.g., Twice daily">
+							</div>
+
+							<!-- Duration -->
+							<div class="col-12 col-md-4">
+								<label for="duration" class="form-label">Duration</label> <input
+									type="text" class="form-control" id="duration"
+									th:value="${prescription != null} ? ${prescription.duration} : ''"
+									placeholder="e.g., 7 days">
+							</div>
+
+							<!-- Instructions -->
+							<div class="col-12">
+								<label for="instructions" class="form-label">Instructions</label>
+								<textarea class="form-control" id="instructions" rows="3"
+									th:text="${prescription != null} ? ${prescription.instructions} : ''"
+									placeholder="Special instructions..."></textarea>
+							</div>
+						</div>
+					</form>
+
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary"
+						data-bs-dismiss="modal">Cancel</button>
+					<button type="button" class="btn btn-primary">Save
+						Prescription</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Patient History Modal -->
+	<div class="modal fade" id="patientHistoryModal" tabindex="-1"
+		aria-labelledby="patientHistoryModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-xl modal-dialog-scrollable">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="patientHistoryModalLabel">
+						<i class="fas fa-history me-2"></i>Patient Medical History
+					</h5>
+					<button type="button" class="btn-close btn-close-white"
+						data-bs-dismiss="modal"></button>
+				</div>
+				<div class="modal-body">
+					<!-- Patient Info -->
+					<div class="row mb-4">
+						<div class="col-md-8">
+							<h4 id="phName">John Doe</h4>
+							<p class="text-muted" id="phInfo">ID: P12345 | Age: 42 | Last
+								Visit: Jun 15, 2023</p>
+						</div>
+					</div>
+
+					<!-- Tabs -->
+					<ul class="nav nav-tabs" id="historyTabs" role="tablist">
+						<li class="nav-item" role="presentation">
+							<button class="nav-link active" id="appointments-tab"
+								data-bs-toggle="tab" data-bs-target="#appointments-tab-pane"
+								type="button" role="tab">Appointments</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button class="nav-link" id="prescriptions-tab"
+								data-bs-toggle="tab" data-bs-target="#prescriptions-tab-pane"
+								type="button" role="tab">Prescriptions</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button class="nav-link" id="vitals-tab" data-bs-toggle="tab"
+								data-bs-target="#vitals-tab-pane" type="button" role="tab">Vitals
+								History</button>
+						</li>
+					</ul>
+
+					<!-- Tab Content -->
+					<div class="tab-content p-3 border-start border-end border-bottom"
+						id="historyTabsContent">
+						<!-- Appointments Tab -->
+						<div class="tab-pane fade show active" id="appointments-tab-pane"
+							role="tabpanel">
+							<div class="table-responsive">
+								<table class="table table-hover">
+									<thead>
+										<tr>
+											<th>Date</th>
+											<th>Reason</th>
+											<th>Diagnosis</th>
+											<th>Status</th>
+										</tr>
+									</thead>
+									<tbody id="appointmentsBody"></tbody>
+								</table>
+							</div>
+						</div>
+
+						<!-- Prescriptions Tab -->
+						<div class="tab-pane fade" id="prescriptions-tab-pane"
+							role="tabpanel">
+							<div class="table-responsive">
+								<table class="table table-hover">
+									<thead>
+										<tr>
+											<th>Date</th>
+											<th>Medication</th>
+											<th>Dosage</th>
+											<th>Duration</th>
+										</tr>
+									</thead>
+									<tbody id="prescriptionsBody"></tbody>
+								</table>
+							</div>
+						</div>
+
+						<!-- Vitals Tab -->
+						<div class="tab-pane fade" id="vitals-tab-pane" role="tabpanel">
+							<div class="table-responsive">
+								<table class="table table-hover">
+									<thead>
+										<tr>
+											<th>Date</th>
+											<th>BP</th>
+											<th>Heart Rate</th>
+											<th>Temp</th>
+											<th>O2</th>
+											<th>Weight</th>
+										</tr>
+									</thead>
+									<tbody id="vitalsBody"></tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary"
+						data-bs-dismiss="modal">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<!-- Add Task Modal -->
+	<ul id="taskList" class="list-group mt-3"></ul>
+
+	<div class="modal fade" id="addTaskModal" tabindex="-1"
+		aria-labelledby="addTaskModalLabel" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="addTaskModalLabel">
+						<i class="fas fa-plus me-2"></i>Add New Task
+					</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"
+						aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<form>
+						<div class="mb-3">
+							<label for="taskTitle" class="form-label">Task Title</label> <input
+								type="text" class="form-control" id="taskTitle"
+								placeholder="Enter task title">
+						</div>
+						<div class="mb-3">
+							<label for="taskDueDate" class="form-label">Due Date</label> <input
+								type="date" class="form-control" id="taskDueDate">
+						</div>
+						<div class="mb-3">
+							<label for="taskPriority" class="form-label">Priority</label> <select
+								class="form-select" id="taskPriority">
+								<option value="normal">Normal</option>
+								<option value="high">High</option>
+								<option value="urgent">Urgent</option>
+							</select>
+						</div>
+						<div class="mb-3">
+							<label for="taskDescription" class="form-label">Description</label>
+							<textarea class="form-control" id="taskDescription" rows="3"></textarea>
+						</div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary"
+						data-bs-dismiss="modal">Cancel</button>
+					<button type="button" class="btn btn-primary" id="saveTaskBtn">Add
+						Task</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile sidebar toggle
+            const sidebar = document.querySelector('.sidebar');
+            const sidebarOverlay = document.querySelector('.sidebar-overlay');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                    sidebarOverlay.classList.toggle('active');
+                });
+            }
+            
+            if (sidebarOverlay) {
+                sidebarOverlay.addEventListener('click', function() {
+                    sidebar.classList.remove('active');
+                    sidebarOverlay.classList.remove('active');
+                });
+            }
+            
+            // Task completion functionality
+            const taskCheckboxes = document.querySelectorAll('.task-checkbox');
+            taskCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const taskItem = this.closest('.task-item');
+                    if (this.checked) {
+                        taskItem.classList.add('completed');
+                    } else {
+                        taskItem.classList.remove('completed');
+                    }
+                });
+            });
+            
+            // Simple animation for cards
+            const cards = document.querySelectorAll('.stats-card, .quick-action-card, .appointment-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+            
+            // Patient history button click handler
+            const viewHistoryButtons = document.querySelectorAll('.view-history-btn');
+            viewHistoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const patientId = this.getAttribute('data-patient-id');
+                    const patientName = this.getAttribute('data-patient-name');
+                    const patientAge = this.getAttribute('data-patient-age');
+                    const patientLastVisit = this.getAttribute('data-patient-lastvisit');
+                    
+                    // Call function to open patient history with this data
+                    openPatientHistory(
+                        patientId, 
+                        patientName, 
+                        patientAge, 
+                        patientLastVisit
+                    );
+                });
+            });
+        });
+        
+        function openPatientHistory(id, name, age, lastVisit) {
+            // Patient info
+            document.getElementById('phName').textContent = name;
+            document.getElementById('phInfo').textContent = `ID: ${id} | Age: ${age} | Last Visit: ${lastVisit}`;
+
+            // In a real application, you would fetch this data from your server/API
+            // For demo purposes, we'll use mock data
+            const mockAppointments = [
+                { date: "Jun 15, 2023", reason: "Routine Checkup", diagnosis: "Healthy", completed: true },
+                { date: "May 10, 2023", reason: "Fever", diagnosis: "Viral Infection", completed: true },
+                { date: "Apr 5, 2023", reason: "Vaccination", diagnosis: "Administered Flu Vaccine", completed: true }
+            ];
+
+            const mockPrescriptions = [
+                { date: "Jun 15, 2023", medicines: "Multivitamin", dosage: "1 tablet daily", duration: "30 days" },
+                { date: "May 10, 2023", medicines: "Paracetamol", dosage: "500mg twice daily", duration: "5 days" }
+            ];
+
+            const mockVitals = [
+                { date: "Jun 15, 2023", bp: "120/80", heartRate: "72", temperature: "37.0", o2: "98%", weight: "68kg" },
+                { date: "May 10, 2023", bp: "118/78", heartRate: "75", temperature: "38.5", o2: "97%", weight: "67kg" }
+            ];
+
+            // Appointments
+            let apptBody = document.getElementById('appointmentsBody');
+            apptBody.innerHTML = '';
+            mockAppointments.forEach(a => {
+                apptBody.innerHTML += `<tr>
+                    <td>${a.date}</td>
+                    <td>${a.reason}</td>
+                    <td>${a.diagnosis}</td>
+                    <td><span class="badge ${a.completed ? 'bg-success' : 'bg-warning'}">${a.completed ? 'Completed' : 'Pending'}</span></td>
+                </tr>`;
+            });
+
+            // Prescriptions
+            let prescBody = document.getElementById('prescriptionsBody');
+            prescBody.innerHTML = '';
+            mockPrescriptions.forEach(p => {
+                prescBody.innerHTML += `<tr>
+                    <td>${p.date}</td>
+                    <td>${p.medicines}</td>
+                    <td>${p.dosage}</td>
+                    <td>${p.duration}</td>
+                </tr>`;
+            });
+
+            // Vitals
+            let vitalsBody = document.getElementById('vitalsBody');
+            vitalsBody.innerHTML = '';
+            mockVitals.forEach(v => {
+                vitalsBody.innerHTML += `<tr>
+                    <td>${v.date}</td>
+                    <td>${v.bp}</td>
+                    <td>${v.heartRate}</td>
+                    <td>${v.temperature}°C</td>
+                    <td>${v.o2}</td>
+                    <td>${v.weight}</td>
+                </tr>`;
+            });
+
+            // Show modal
+            let modal = new bootstrap.Modal(document.getElementById('patientHistoryModal'));
+            modal.show();
+        }
+        function updateStatus(btn) {
+            const appointmentId = btn.getAttribute('data-appointment-id');
+            const status = btn.getAttribute('data-status');
+            const token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+            const header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+            fetch(`/doctorDash/appointment/${appointmentId}/status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    [header]: token
+                },
+                body: JSON.stringify({ status })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Failed to update status');
+                return response.json();
+            })
+            .then(data => {
+                alert('Status updated successfully!');
+                // Optional: update button styles or card color dynamically
+            })
+            .catch(error => {
+                console.error(error);
+                alert('Failed to update status');
+            });
+        }
+        
+    </script>
+</body>
+</html>

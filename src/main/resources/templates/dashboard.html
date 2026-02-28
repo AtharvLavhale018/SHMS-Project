@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare - Reception Dashboard</title>
+<link
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+	rel="stylesheet">
+<style>
+:root {
+	--primary: #4a6fa5;
+	--primary-light: #6b8cbc;
+	--secondary: #ff7e5f;
+	--accent: #6bd3b0;
+	--dark: #2c3e50;
+	--light: #f8f9fa;
+	--gray: #e9ecef;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+	min-height: 100vh;
+	padding: 20px;
+	color: var(--dark);
+}
+
+.dashboard-container {
+	max-width: 1400px;
+	margin: 0 auto;
+	background: white;
+	border-radius: 18px;
+	box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+	overflow: hidden;
+}
+
+.header {
+	background: linear-gradient(135deg, var(--primary) 0%,
+		var(--primary-light) 100%);
+	padding: 25px 40px;
+	color: white;
+	position: relative;
+	overflow: hidden;
+}
+
+.header::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 200px;
+	height: 200px;
+	background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%,
+		transparent 70%);
+}
+
+.header-content {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	position: relative;
+	z-index: 2;
+}
+
+.header h1 {
+	font-size: 2.2rem;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	gap: 15px;
+}
+
+.header-info {
+	text-align: right;
+}
+
+.header-info p {
+	margin: 5px 0;
+	font-size: 1rem;
+	opacity: 0.9;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	justify-content: flex-end;
+}
+
+.main-content {
+	padding: 35px;
+}
+
+.stats-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 20px;
+	margin-bottom: 35px;
+}
+
+.stat-card {
+	background: white;
+	padding: 22px;
+	border-radius: 14px;
+	box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+	border-top: 4px solid var(--secondary);
+	transition: all 0.3s ease;
+	position: relative;
+	overflow: hidden;
+}
+
+.stat-card:hover {
+	transform: translateY(-5px);
+	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 60px;
+	height: 60px;
+	background: linear-gradient(45deg, var(--secondary), var(--accent));
+	border-radius: 0 0 0 50px;
+	opacity: 0.1;
+}
+
+.stat-icon {
+	font-size: 2.2rem;
+	color: var(--secondary);
+	margin-bottom: 12px;
+}
+
+.stat-number {
+	font-size: 1.8rem;
+	font-weight: bold;
+	color: var(--dark);
+	margin-bottom: 5px;
+}
+
+.stat-label {
+	color: #666;
+	font-size: 0.95rem;
+	font-weight: 500;
+}
+
+.actions-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 25px;
+}
+
+.action-card {
+	background: white;
+	border-radius: 16px;
+	padding: 25px;
+	box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+	transition: all 0.3s ease;
+	border: 1px solid rgba(74, 111, 165, 0.1);
+}
+
+.action-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+	border-color: var(--primary);
+}
+
+.card-header {
+	display: flex;
+	align-items: center;
+	margin-bottom: 20px;
+	padding-bottom: 15px;
+	border-bottom: 2px solid var(--accent);
+}
+
+.card-icon {
+	font-size: 1.8rem;
+	color: var(--primary);
+	margin-right: 15px;
+	width: 45px;
+	height: 45px;
+	background: rgba(74, 111, 165, 0.1);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.card-title {
+	font-size: 1.3rem;
+	font-weight: 600;
+	color: var(--dark);
+}
+
+.action-buttons {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.btn {
+	padding: 12px 18px;
+	border: none;
+	border-radius: 8px;
+	font-size: 0.95rem;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	text-decoration: none;
+	text-align: center;
+	display: inline-block;
+	position: relative;
+	overflow: hidden;
+}
+
+.btn::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 0;
+	height: 0;
+	background: rgba(255, 255, 255, 0.2);
+	border-radius: 50%;
+	transform: translate(-50%, -50%);
+	transition: all 0.4s ease;
+}
+
+.btn:hover::before {
+	width: 300px;
+	height: 300px;
+}
+
+.btn-primary {
+	background: linear-gradient(135deg, var(--primary), var(--primary-light));
+	color: white;
+	border: 2px solid transparent;
+}
+
+.btn-primary:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 8px 20px rgba(74, 111, 165, 0.3);
+}
+
+.btn-secondary {
+	background: transparent;
+	color: var(--primary);
+	border: 2px solid var(--primary);
+}
+
+.btn-secondary:hover {
+	background: var(--primary);
+	color: white;
+	transform: translateY(-2px);
+}
+
+.quick-actions {
+	background: var(--light);
+	border-radius: 14px;
+	padding: 22px;
+	margin-top: 30px;
+}
+
+.quick-actions h3 {
+	color: var(--dark);
+	margin-bottom: 18px;
+	font-size: 1.2rem;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.quick-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.quick-btn {
+	padding: 10px 16px;
+	background: var(--accent);
+	color: var(--dark);
+	border: none;
+	border-radius: 20px;
+	font-size: 0.9rem;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.quick-btn:hover {
+	background: var(--secondary);
+	color: white;
+	transform: scale(1.05);
+}
+
+.notification-badge {
+	background: var(--secondary);
+	color: white;
+	border-radius: 50%;
+	padding: 2px 6px;
+	font-size: 0.75rem;
+	position: absolute;
+	top: -5px;
+	right: -5px;
+}
+
+.loading-spinner {
+	display: none;
+	width: 18px;
+	height: 18px;
+	border: 2px solid #f3f3f3;
+	border-top: 2px solid var(--primary);
+	border-radius: 50%;
+	animation: spin 1s linear infinite;
+	margin-right: 10px;
+}
+
+@
+keyframes spin { 0% {
+	transform: rotate(0deg);
+}
+
+100
+
+
+%
+{
+transform
+
+
+:
+
+
+rotate
+(
+
+
+360deg
+
+
+)
+;
+
+
+}
+}
+@media ( max-width : 768px) {
+	.header-content {
+		flex-direction: column;
+		text-align: center;
+		gap: 15px;
+	}
+	.header-info {
+		text-align: center;
+	}
+	.header-info p {
+		justify-content: center;
+	}
+	.header h1 {
+		font-size: 1.8rem;
+	}
+	.main-content {
+		padding: 20px;
+	}
+	.actions-grid {
+		grid-template-columns: 1fr;
+	}
+	.stats-row {
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	}
+	.quick-buttons {
+		justify-content: center;
+	}
+}
+
+/* Custom animations */
+@
+keyframes fadeIn {from { opacity:0;
+	transform: translateY(10px);
+}
+
+to {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+}
+.stat-card, .action-card {
+	animation: fadeIn 0.5s ease forwards;
+}
+
+.stat-card:nth-child(1) {
+	animation-delay: 0.1s;
+}
+
+.stat-card:nth-child(2) {
+	animation-delay: 0.2s;
+}
+
+.stat-card:nth-child(3) {
+	animation-delay: 0.3s;
+}
+
+.stat-card:nth-child(4) {
+	animation-delay: 0.4s;
+}
+
+.action-card:nth-child(1) {
+	animation-delay: 0.2s;
+}
+
+.action-card:nth-child(2) {
+	animation-delay: 0.3s;
+}
+
+.action-card:nth-child(3) {
+	animation-delay: 0.4s;
+}
+
+.action-card:nth-child(4) {
+	animation-delay: 0.5s;
+}
+</style>
+</head>
+<body>
+	<div class="dashboard-container">
+		<header class="header">
+			<div class="header-content">
+				<h1>
+					<i class="fas fa-clinic-medical"></i> MediCare Dashboard
+				</h1>
+				<div class="header-info">
+					<p>
+						<i class="fas fa-user-tie"></i> Welcome, <span id="userName">Atharv
+							Lavhale</span>
+					</p>
+					<p>
+						<i class="fas fa-calendar-alt"></i> <span id="currentDate">June
+							15, 2023</span>
+					</p>
+					<p>
+						<i class="fas fa-clock"></i> <span id="currentTime">10:45
+							AM</span>
+					</p>
+				</div>
+			</div>
+		</header>
+
+		<main class="main-content">
+			<!-- Statistics Row -->
+			<div class="stats-row">
+			   <div class="stat-card">
+					<div class="stat-icon">
+						<i class="fas fa-user-md"></i>
+					</div>
+					<div class="stat-number" th:text="${onDutyDoctors}">0</div>
+					<div class="stat-label">On-Duty Doctors</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon">
+						<i class="fas fa-procedures"></i>
+					</div>
+					<div class="stat-number" th:text="${activePatients}">0</div>
+					<div class="stat-label">Active Patients</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon">
+						<i class="fas fa-calendar-check"></i>
+					</div>
+					<div class="stat-number" th:text="${todaysAppointments}">0</div>
+					<div class="stat-label">Today's Appointments</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon">
+						<i class="fas fa-file-prescription"></i>
+					</div>
+					<div class="stat-number" th:text="${pendingPrescriptions}">0</div>
+					<div class="stat-label">Pending Prescriptions</div>
+				</div>
+			</div>
+
+			<!-- Action Cards Grid -->
+			<div class="actions-grid">
+				<!-- Doctor Management -->
+				<div class="action-card">
+					<div class="card-header">
+						<div class="card-icon">
+							<i class="fas fa-user-md"></i>
+						</div>
+						<div class="card-title">Doctor Management</div>
+					</div>
+					<div class="action-buttons">
+						<a th:href="@{/doctors/add}" class="btn btn-primary"> <i
+							class="fas fa-plus"></i> Add New Doctor
+						</a> <a th:href="@{/doctors/list}" class="btn btn-secondary"> <i
+							class="fas fa-list-ul"></i> View All Doctors
+						</a>
+					</div>
+				</div>
+
+				<!-- Patient Management -->
+				<div class="action-card">
+					<div class="card-header">
+						<div class="card-icon">
+							<i class="fas fa-user-injured"></i>
+						</div>
+						<div class="card-title">Patient Management</div>
+					</div>
+					<div class="action-buttons">
+						<a th:href="@{/patients/new}" class="btn btn-primary"> <i
+							class="fas fa-user-plus"></i> Register Patient
+						</a> <a th:href="@{/patients}" class="btn btn-secondary"> <i
+							class="fas fa-search"></i> Patient List
+						</a>
+					</div>
+				</div>
+
+				<!-- Appointment Management -->
+				<div class="action-card">
+					<div class="card-header">
+						<div class="card-icon">
+							<i class="fas fa-calendar-plus"></i>
+						</div>
+						<div class="card-title">Appointments</div>
+					</div>
+					<div class="action-buttons">
+						<a th:href="@{/appointments/new}" class="btn btn-primary"> <i
+							class="fas fa-plus-circle"></i> Book Appointment
+						</a> <a th:href="@{/appointments}" class="btn btn-secondary"> <i
+							class="fas fa-calendar-week"></i> View Appointments
+						</a>
+					</div>
+				</div>
+
+				<!-- Prescription Management -->
+				<div class="action-card">
+					<div class="card-header">
+						<div class="card-icon">
+							<i class="fas fa-prescription-bottle-alt"></i>
+						</div>
+						<div class="card-title">Prescriptions</div>
+					</div>
+					<div class="action-buttons">
+						<a th:href="@{/prescriptionPage}" class="btn btn-primary"> <i
+							class="fas fa-file-medical"></i> View Prescriptions
+						</a> <a th:href="@{/#}" class="btn btn-secondary"> <i
+							class="fas fa-hourglass-half"></i> Pending Review
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<!-- Quick Actions -->
+			<div class="quick-actions">
+				<h3>
+					<i class="fas fa-bolt"></i> Quick Actions
+				</h3>
+				<div class="quick-buttons">
+					<button class="quick-btn" onclick="searchPatient()">
+						<i class="fas fa-search"></i> Search Patient
+					</button>
+					<button class="quick-btn" onclick="emergencyContact()">
+						<i class="fas fa-ambulance"></i> Emergency Contact
+					</button>
+					<button class="quick-btn" onclick="todaySchedule()">
+						<i class="fas fa-calendar-day"></i> Today's Schedule
+					</button>
+					<a th:href="@{/patientReport/select}" class="quick-btn"
+						onclick="generateReport()"> <i class="fas fa-chart-bar"></i>
+						Generate Report
+					</a>
+					<button class="quick-btn" onclick="settings()">
+						<i class="fas fa-cog"></i> Settings
+					</button>
+					<div class="action-buttons">
+						<a th:href="@{/billing/list}" class="quick-btn"> <i
+							class="fas fa-file-invoice-dollar"></i> Billing
+						</a> 
+					</div>
+				</div>
+			</div>
+		</main>
+	</div>
+
+	<script>
+        // Update current date and time
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            };
+            const timeOptions = { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: true
+            };
+            
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', dateOptions);
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-US', timeOptions);
+        }
+
+        // Update time every second
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // Quick action functions
+        function searchPatient() {
+            const patientId = prompt("Enter Patient ID or Name:");
+            if (patientId) {
+                window.location.href = `/patients/search?query=${encodeURIComponent(patientId)}`;
+            }
+        }
+
+        function emergencyContact() {
+            if (confirm("Do you need to make an emergency contact?")) {
+                window.location.href = "/emergency/contact";
+            }
+        }
+
+        function todaySchedule() {
+            window.location.href = "/appointments/today";
+        }
+
+        function generateReport() {
+            window.location.href = "/reports/generate";
+        }
+
+        function settings() {
+            window.location.href = "/settings";
+        }
+
+        // Show loading spinner on buttons
+        function showLoading(button) {
+            const spinner = document.createElement('span');
+            spinner.className = 'loading-spinner';
+            spinner.style.display = 'inline-block';
+            button.insertBefore(spinner, button.firstChild);
+            
+            // Remove spinner after navigation
+            setTimeout(() => {
+                spinner.remove();
+            }, 2000);
+        }
+
+        // Add loading to all buttons with href
+        document.querySelectorAll('a.btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (this.getAttribute('href') && this.getAttribute('href') !== '#') {
+                    e.preventDefault();
+                    showLoading(this);
+                    setTimeout(() => {
+                        window.location.href = this.getAttribute('href');
+                    }, 500);
+                }
+            });
+        });
+
+        // Welcome message
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('MediCare Reception Dashboard initialized');
+        });
+    </script>
+</body>
+</html>

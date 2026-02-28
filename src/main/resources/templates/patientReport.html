@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Medical Report | SHMS</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+	--primary-color: #673ab7;
+	--secondary-color: #5e35b1;
+	--accent-color: #ff9800;
+	--light-bg: #f9f7ff;
+	--card-bg: #ffffff;
+	--text-color: #3a3a3a;
+	--text-muted: #6c757d;
+	--sidebar-width: 280px;
+}
+
+body {
+	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	background-color: var(--light-bg);
+	color: var(--text-color);
+	line-height: 1.6;
+	display: flex;
+	min-height: 100vh;
+}
+
+/* Sidebar Styles */
+.sidebar {
+	width: var(--sidebar-width);
+	background: linear-gradient(180deg, var(--primary-color),
+		var(--secondary-color));
+	color: white;
+	position: fixed;
+	height: 100vh;
+	padding: 1.5rem 0;
+	box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+	transition: all 0.3s ease;
+	z-index: 1000;
+}
+
+ html, body {
+    height: 100%;
+    overflow-y: auto; 
+  }
+
+.sidebar-brand {
+	padding: 0 1.5rem;
+	margin-bottom: 2rem;
+	display: flex;
+	align-items: center;
+}
+
+.sidebar-brand img {
+	height: 40px;
+	margin-right: 0.75rem;
+}
+
+.sidebar-brand h3 {
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+.sidebar-menu {
+	padding: 0 1rem;
+}
+
+.sidebar-item {
+	margin-bottom: 0.5rem;
+}
+
+.sidebar-link {
+	display: flex;
+	align-items: center;
+	padding: 0.75rem 1rem;
+	color: rgba(255, 255, 255, 0.8);
+	border-radius: 0.5rem;
+	transition: all 0.3s ease;
+	text-decoration: none;
+}
+
+.sidebar-link:hover, .sidebar-link.active {
+	background: rgba(255, 255, 255, 0.1);
+	color: white;
+}
+
+.sidebar-link i {
+	margin-right: 0.75rem;
+	font-size: 1.1rem;
+	width: 24px;
+	text-align: center;
+}
+
+.sidebar-divider {
+	border-top: 1px solid rgba(255, 255, 255, 0.1);
+	margin: 1.5rem 0;
+}
+
+
+
+.patient-profile {
+	padding: 1.5rem;
+	text-align: center;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+	margin-bottom: 1rem;
+}
+
+.patient-avatar {
+	width: 80px;
+	height: 80px;
+	border-radius: 50%;
+	object-fit: cover;
+	border: 3px solid rgba(255, 255, 255, 0.2);
+	margin-bottom: 1rem;
+}
+
+.patient-name {
+	font-weight: 600;
+	margin-bottom: 0.25rem;
+}
+
+.patient-id {
+	font-size: 0.85rem;
+	opacity: 0.8;
+}
+
+.main-content {
+	flex: 1;
+	margin-left: var(--sidebar-width);
+	padding: 2rem;
+	transition: all 0.3s ease;
+}
+
+.report-header {
+	background: linear-gradient(135deg, var(--primary-color),
+		var(--secondary-color));
+	color: white;
+	padding: 2.5rem 2rem;
+	border-radius: 0.75rem 0.75rem 0 0;
+	box-shadow: 0 4px 20px rgba(103, 58, 183, 0.15);
+	margin-bottom: 2rem;
+}
+
+.patient-info-card {
+	background: var(--card-bg);
+	border-radius: 0.75rem;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+	border-left: 5px solid var(--accent-color);
+	margin-bottom: 2.5rem;
+	overflow: hidden;
+}
+
+.section-container {
+	background: var(--card-bg);
+	border-radius: 0.75rem;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+	margin-bottom: 2.5rem;
+	padding: 1.5rem 2rem;
+}
+
+.section-title {
+	color: var(--primary-color);
+	position: relative;
+	padding-bottom: 0.75rem;
+	margin-bottom: 1.75rem;
+	font-weight: 600;
+}
+
+.section-title:after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 50px;
+	height: 3px;
+	background: linear-gradient(90deg, var(--primary-color),
+		var(--accent-color));
+	border-radius: 3px;
+}
+
+.info-item {
+	display: flex;
+	align-items: center;
+	margin-bottom: 1rem;
+}
+
+.info-icon {
+	width: 40px;
+	height: 40px;
+	background: rgba(103, 58, 183, 0.1);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 1rem;
+	color: var(--primary-color);
+	font-size: 1.1rem;
+}
+
+.appointment-card {
+	background: var(--card-bg);
+	border-radius: 0.5rem;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+	border-left: 4px solid var(--primary-color);
+	padding: 1.25rem;
+	margin-bottom: 1.25rem;
+}
+
+.prescription-item, .billing-item {
+	display: flex;
+	align-items: center;
+	padding: 1rem;
+	background: var(--card-bg);
+	border-radius: 0.5rem;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+	margin-bottom: 1rem;
+}
+
+.prescription-icon {
+	width: 36px;
+	height: 36px;
+	background: rgba(255, 152, 0, 0.1);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 1rem;
+	color: var(--accent-color);
+}
+
+.billing-icon {
+	width: 36px;
+	height: 36px;
+	background: rgba(76, 175, 80, 0.1);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 1rem;
+	color: #4CAF50;
+}
+
+.status-badge {
+	font-size: 0.75rem;
+	padding: 0.4em 0.8em;
+	font-weight: 500;
+	letter-spacing: 0.5px;
+	border-radius: 50px;
+}
+
+.btn-print {
+	background: var(--primary-color);
+	border: none;
+	padding: 0.6rem 1.75rem;
+	border-radius: 50px;
+	font-weight: 500;
+	transition: all 0.3s ease;
+	box-shadow: 0 4px 12px rgba(103, 58, 183, 0.2);
+}
+
+.empty-state {
+	background: rgba(255, 255, 255, 0.7);
+	border-radius: 0.75rem;
+	border: 1px dashed rgba(103, 58, 183, 0.2);
+	padding: 2.5rem 1rem;
+	text-align: center;
+	margin: 1rem 0;
+}
+
+.billing-card {
+	background: var(--card-bg);
+	border-radius: 0.75rem;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+	overflow: hidden;
+	height: 100%;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.billing-card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.billing-header {
+	background: linear-gradient(135deg, rgba(103, 58, 183, 0.1),
+		rgba(103, 58, 183, 0.05));
+	border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.billing-icon {
+	width: 40px;
+	height: 40px;
+	background: rgba(103, 58, 183, 0.1);
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 0.75rem;
+	color: var(--primary-color);
+	float: left;
+}
+
+.table-sm th, .table-sm td {
+	padding: 0.5rem 0.75rem;
+}
+
+.table-hover tbody tr:hover {
+	background-color: rgba(103, 58, 183, 0.03);
+}
+
+@media print {
+	.no-print {
+		display: none !important;
+	}
+	.sidebar {
+		display: none !important;
+	}
+	.main-content {
+		margin-left: 0 !important;
+		padding: 0 !important;
+	}
+	body {
+		background-color: white !important;
+		font-size: 12pt;
+		padding: 0 !important;
+	}
+	.report-header {
+		background: linear-gradient(135deg, var(--primary-color),
+			var(--secondary-color)) !important;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+	.container {
+		max-width: 100% !important;
+		padding: 0 !important;
+	}
+	.patient-info-card, .appointment-card {
+		box-shadow: none !important;
+		border: 1px solid #eee !important;
+		page-break-inside: avoid;
+	}
+}
+
+/* Responsive adjustments */
+@media ( max-width : 992px) {
+	.sidebar {
+		transform: translateX(-100%);
+		position: fixed;
+		z-index: 1050;
+	}
+	.main-content {
+		margin-left: 0;
+	}
+	.sidebar.active {
+		transform: translateX(0);
+	}
+	.sidebar-overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: rgba(0, 0, 0, 0.5);
+		z-index: 1040;
+		display: none;
+	}
+	.sidebar-overlay.active {
+		display: block;
+	}
+	
+	
+}
+</style>
+</head>
+<body>
+	<!-- Sidebar -->
+	<aside class="sidebar">
+		
+
+		<!-- Patient Profile Section -->
+		<div class="patient-profile">
+			<h2 class="patient-name" th:text="${patient.name}">Patient Name</h2>
+			<p class="patient-id" th:text="'ID: ' + ${patient.id}">ID: P12345</p>
+		</div>
+
+		<div class="sidebar-menu">
+			<div class="sidebar-item">
+				<a href="#" class="sidebar-link active"> <i
+					class="fas fa-file-medical"></i> <span>Medical Report</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#patient-profile" class="sidebar-link"> <i
+					class="fas fa-user-injured"></i> <span>Patient Profile</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a th:href="@{/appointments/new}" class="sidebar-link"> <i
+					class="fas fa-calendar-plus"></i> <span>Add Appointment</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a th:href="@{/patients/new}" class="sidebar-link"> <i
+					class="fas fa-user-plus"></i> <span>Add Patient</span>
+				</a>
+			</div>
+
+			<div class="sidebar-divider"></div>
+
+			<div class="sidebar-item">
+				<a href="#medical-history" class="sidebar-link"> <i
+					class="fas fa-chart-line"></i> <span>Appointment</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#prescriptions" class="sidebar-link"> <i
+					class="fas fa-prescription-bottle-alt"></i> <span>Prescriptions</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#bill" class="sidebar-link"> <i
+					class="fas fa-file-invoice-dollar"></i> <span>Billing</span>
+				</a>
+			</div>
+
+
+			<div class="sidebar-divider"></div>
+
+			<div class="sidebar-item">
+				<a href="#" class="sidebar-link"> <i class="fas fa-cog"></i> <span>Settings</span>
+				</a>
+			</div>
+
+			<div class="sidebar-item">
+				<a href="#" class="sidebar-link"> <i class="fas fa-sign-out-alt"></i>
+					<span>Logout</span>
+				</a>
+			</div>
+		</div>
+	</aside>
+
+	<!-- Mobile Sidebar Overlay -->
+	<div class="sidebar-overlay"></div>
+
+	<!-- Main Content -->
+	<div class="main-content">
+		<div class="container py-4">
+			<!-- Mobile Header with Toggle Button -->
+			<div class="d-lg-none mb-4">
+				<button class="btn btn-primary" id="sidebarToggle">
+					<i class="fas fa-bars"></i>
+				</button>
+			</div>
+
+			<!-- Report Header -->
+			<div class="report-header">
+				<div class="row align-items-center">
+					<div class="col-md-8">
+						<h1 class="h2 mb-2">
+							<i class="fas fa-file-medical me-3"></i>Patient Medical Report
+						</h1>
+						<p class="mb-0 opacity-85">
+							<i class="fas fa-hospital me-2"></i>Smart Hospital Management
+							System
+						</p>
+					</div>
+					<div class="col-md-4 text-md-end">
+						<p class="mb-1">
+							<strong><i class="far fa-calendar me-2"></i>Generated:</strong> <span
+								th:text="${#temporals.format(#temporals.createNow(), 'MMMM dd, yyyy')}"></span>
+						</p>
+						<p class="mb-0">
+							<strong><i class="fas fa-file-alt me-2"></i>Report ID:</strong> <span
+								th:text="${'RP-' + patient.id + '-' + #temporals.format(#temporals.createNow(), 'yyyyMMdd')}"></span>
+						</p>
+					</div>
+				</div>
+			</div>
+
+			<!-- Patient Information -->
+			<div class="patient-info-card" id="patient-profile">
+				<div class="p-4">
+					<div class="d-flex justify-content-between align-items-center mb-4">
+						<h2 class="h2 mb-0" th:text="${patient.name}">Patient Name</h2>
+						<button class="btn btn-print no-print" onclick="window.print()">
+							<i class="fas fa-print me-2"></i>Print Report
+						</button>
+					</div>
+
+					<div class="row">
+						<div class="col-md-3">
+							<div class="info-item">
+								<div class="info-icon">
+									<i class="fas fa-venus-mars"></i>
+								</div>
+								<div>
+									<div class="info-label">Gender</div>
+									<div class="info-value" th:text="${patient.gender}">Gender</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="info-item">
+								<div class="info-icon">
+									<i class="fas fa-birthday-cake"></i>
+								</div>
+								<div>
+									<div class="info-label">Date of Birth</div>
+									<div class="info-value"
+										th:text="${#temporals.format(patient.dob, 'MMMM dd, yyyy')}">Date
+										of Birth</div>
+								</div>
+							</div>
+						</div>
+						
+						<div class="col-md-3">
+							<div class="info-item">
+								<div class="info-icon">
+									<i class="fas fa-tint"></i>
+								</div>
+								<div>
+									<div class="info-label">Blood Group</div>
+									<div class="info-value"
+										th:text="${patient.bloodGroup}">Blood Group
+										</div>
+								</div>
+							</div>
+						</div>
+						
+						<div class="col-md-3">
+							<div class="info-item">
+								<div class="info-icon">
+									<i class="fas fa-phone"></i>
+								</div>
+								<div>
+									<div class="info-label">Contact</div>
+									<div class="info-value" th:text="${patient.contactInfo}">Contact</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="row mt-3">
+						<div class="col-md-3">
+							<div class="info-item">
+								<div class="info-icon">
+									<i class="fas fa-id-card"></i>
+								</div>
+								<div>
+									<div class="info-label">Patient ID</div>
+									<div class="info-value" th:text="${patient.id}">ID</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="info-item">
+								<div class="info-icon">
+									<i class="fas fa-envelope"></i>
+								</div>
+								<div>
+									<div class="info-label">Email</div>
+									<div class="info-value" th:text="${patient.email}">Email</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="info-item">
+								<div class="info-icon">
+									<i class="fas fa-map-marker-alt"></i>
+								</div>
+								<div>
+									<div class="info-label">Address</div>
+									<div class="info-value" th:text="${patient.address}">Address</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Appointments Section -->
+			<div class="section-container" id="medical-history">
+				<h3 class="section-title">
+					<i class="fas fa-calendar-check me-3"></i>Medical Appointments
+				</h3>
+
+				<div th:if="${appointments.empty}" class="empty-state">
+					<i class="fas fa-calendar-times empty-icon"></i>
+					<h5 class="text-muted mb-2">No appointment records</h5>
+					<p class="text-muted small mb-0">This patient has no
+						appointment history</p>
+				</div>
+
+				<div th:each="appointment : ${appointments}">
+					<div class="appointment-card">
+						<div class="row align-items-center">
+							<div class="col-md-3">
+								<div class="d-flex align-items-center">
+									<i class="far fa-calendar text-muted me-3"></i>
+									<div>
+										<div class="text-muted small">Date</div>
+										<div
+											th:text="${#temporals.format(appointment.date, 'MMMM dd, yyyy')}"></div>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-3">
+								<div class="d-flex align-items-center">
+									<i class="fas fa-user-md text-muted me-3"></i>
+									<div>
+										<div class="text-muted small">Doctor</div>
+										<div th:text="${appointment.doctor.name}"></div>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-3">
+								<div class="d-flex align-items-center">
+									<i class="fas fa-clinic-medical text-muted me-3"></i>
+									<div>
+										<div class="text-muted small">Department</div>
+										<div th:text="${appointment.doctor.department.name}"></div>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-3">
+								<div class="d-flex align-items-center">
+									<i class="fas fa-file-medical text-muted me-3"></i>
+									<div>
+										<div class="text-muted small">Description</div>
+										<div th:text="${appointment.description}"></div>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-3 text-md-end">
+								<span class="status-badge" th:switch="${appointment.status}">
+									<span th:case="'COMPLETED'" th:classappend="'bg-success'"></span>
+									<span th:case="'PENDING'"
+									th:classappend="'bg-warning text-dark'"></span> <span
+									th:case="'CANCELLED'" th:classappend="'bg-danger'"></span> <span
+									th:case="*" th:classappend="'bg-secondary'"></span> <span
+									th:text="${appointment.status}">Status</span>
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Prescriptions Section -->
+			<div class="section-container my-4" id="prescriptions">
+				<h3 class="section-title mb-4">
+					<i class="fas fa-prescription-bottle-alt me-3 text-primary"></i>
+					Prescriptions
+				</h3>
+
+				<!-- If no prescriptions -->
+				<div th:if="${prescriptions.empty}"
+					class="text-center p-4 bg-light border rounded">
+					<i class="fas fa-calendar-times fa-2x text-muted mb-3"></i>
+					<h5 class="text-muted mb-2">No prescription records</h5>
+					<p class="text-muted small mb-0">This patient has no
+						prescription history</p>
+				</div>
+
+				<!-- If prescriptions exist -->
+				<div class="row g-4" th:if="${not #lists.isEmpty(prescriptions)}">
+					<div th:each="prescription : ${prescriptions}"
+						class="col-md-6 col-lg-4">
+						<div class="card shadow-sm h-100 border-0">
+							<div class="card-body">
+								<div class="d-flex align-items-center mb-3">
+									<div class="me-3">
+										<i class="fas fa-pills fa-lg text-info"></i>
+									</div>
+									<div>
+										<h5 class="card-title mb-0"
+											th:text="${prescription.medicines}">Medicine Name</h5>
+									</div>
+								</div>
+
+								<div class="mb-2">
+									<div class="text-muted small">Dosage</div>
+									<div class="fw-semibold" th:text="${prescription.dosage}">1
+										Tablet</div>
+								</div>
+
+								<div class="mb-2">
+									<div class="text-muted small">Duration</div>
+									<div class="fw-semibold" th:text="${prescription.duration}">5
+										Days</div>
+								</div>
+
+								<div class="mb-0">
+									<div class="text-muted small">Instructions</div>
+									<div
+										th:text="${prescription.instructions} ?: 'No special instructions'">Take
+										after food</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Billing Section -->
+			<div class="section-container" id="bill">
+				<h3 class="section-title">
+					<i class="fas fa-file-invoice-dollar me-3"></i>Billing History
+				</h3>
+
+				<div th:if="${billings.empty}" class="empty-state">
+					<i class="fas fa-file-invoice empty-icon"></i>
+					<h5 class="text-muted mb-2">No billing records</h5>
+					<p class="text-muted small mb-0">This patient has no billing
+						history</p>
+				</div>
+
+				<div class="row">
+					<div th:each="billing : ${billings}" class="col-md-6 mb-4">
+						<div class="billing-card">
+							<!-- Invoice Header -->
+							<div class="billing-header p-3">
+								<div class="d-flex justify-content-between align-items-start">
+									<div>
+										<div class="billing-icon">
+											<i class="fas fa-file-invoice-dollar"></i>
+										</div>
+										<h5 class="mb-1">Invoice</h5>
+										<br> <small class="text-muted"
+											th:text="${'Issued: ' + #temporals.format(billing.invoiceDate, 'MMMM dd, yyyy')}">Date</small>
+									</div>
+									<div class="text-end">
+										<span class="badge p-2"
+											th:classappend="${billing.paid} ? 'bg-success' : 'bg-danger'"
+											th:text="${billing.paid} ? 'PAID' : 'PENDING'">Status</span>
+										<h4 class="mt-2 mb-0"
+											th:text="${'₹' + #numbers.formatDecimal(billing.totalAmount, 1, 2)}">$0.00</h4>
+									</div>
+								</div>
+							</div>
+
+							<!-- Invoice Items -->
+							<div class="p-3">
+								<h6 class="mb-3 text-primary">
+									<i class="fas fa-list-ul me-2"></i>Invoice Items
+								</h6>
+								<div class="table-responsive">
+									<table class="table table-sm table-hover mb-0">
+										<thead class="table-light">
+											<tr>
+												<th>Description</th>
+												<th class="text-end">Qty</th>
+												<th class="text-end">Price</th>
+												<th class="text-end">Total</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr th:each="item : ${billing.items}">
+												<td th:text="${item.description}">Item</td>
+												<td class="text-end" th:text="${item.quantity}">1</td>
+												<td class="text-end"
+													th:text="${'₹' + #numbers.formatDecimal(item.pricePerUnit, 1, 2)}">$0.00</td>
+												<td class="text-end fw-bold"
+													th:text="${'₹' + #numbers.formatDecimal(item.quantity * item.pricePerUnit, 1, 2)}">$0.00</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simple animation for cards
+            const cards = document.querySelectorAll('.patient-info-card, .appointment-card, .prescription-item, .billing-item');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+            
+            // Mobile sidebar toggle
+            const sidebar = document.querySelector('.sidebar');
+            const sidebarOverlay = document.querySelector('.sidebar-overlay');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                    sidebarOverlay.classList.toggle('active');
+                });
+            }
+            
+            if (sidebarOverlay) {
+                sidebarOverlay.addEventListener('click', function() {
+                    sidebar.classList.remove('active');
+                    sidebarOverlay.classList.remove('active');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

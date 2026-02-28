@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receptionist Dashboard | SHMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #10b981;
+            --accent-color: #f59e0b;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --text-muted: #64748b;
+            --sidebar-width: 280px;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            position: fixed;
+            height: 100vh;
+            padding: 1.5rem 0;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1.5rem;
+        }
+
+        .sidebar-brand i {
+            font-size: 2rem;
+            margin-right: 0.75rem;
+            color: var(--accent-color);
+        }
+
+        .sidebar-brand h3 {
+            font-weight: 600;
+            margin-bottom: 0;
+            font-size: 1.4rem;
+        }
+
+        .sidebar-brand small {
+            display: block;
+            opacity: 0.8;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .reception-info {
+            padding: 1rem 1.5rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 1rem 1.5rem 1rem;
+            border-radius: 0.75rem;
+        }
+
+        .reception-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 0.75rem;
+        }
+
+        .reception-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+        }
+
+        .reception-role {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .sidebar-menu {
+            padding: 0 1rem;
+        }
+
+        .sidebar-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 0.75rem;
+            padding: 0 1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-item {
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-link i {
+            margin-right: 0.75rem;
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .notification-badge {
+            background: var(--danger-color);
+            color: white;
+            border-radius: 10px;
+            padding: 0.15rem 0.5rem;
+            font-size: 0.7rem;
+            margin-left: auto;
+            font-weight: 600;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-header {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-title h1 {
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 0.25rem;
+            font-size: 1.8rem;
+        }
+
+        .dashboard-title p {
+            color: var(--text-muted);
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .dashboard-actions .btn {
+            border-radius: 0.5rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, var(--primary-light), var(--primary-color));
+            opacity: 0.1;
+            border-radius: 0 1rem 0 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .stat-icon.patients { background: linear-gradient(135deg, var(--success-color), #059669); }
+        .stat-icon.appointments { background: linear-gradient(135deg, var(--info-color), #1d4ed8); }
+        .stat-icon.doctors { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); }
+        .stat-icon.billing { background: linear-gradient(135deg, var(--warning-color), #d97706); }
+        .stat-icon.emergency { background: linear-gradient(135deg, var(--danger-color), #dc2626); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: var(--primary-dark);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.positive { color: var(--success-color); }
+        .stat-change.negative { color: var(--danger-color); }
+
+        .section-container {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 1.5rem 2rem 1rem 2rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .section-title {
+            color: var(--primary-dark);
+            font-weight: 600;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+
+        .section-title i {
+            margin-right: 0.75rem;
+            color: var(--primary-color);
+            width: 24px;
+            text-align: center;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .section-content {
+            padding: 1.5rem 2rem;
+        }
+
+        /* Quick Actions Grid */
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .quick-action-card {
+            background: var(--gray-100);
+            border-radius: 0.75rem;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-light);
+            color: var(--text-color);
+            background: white;
+        }
+
+        .quick-action-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.75rem;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .quick-action-icon.register { background: linear-gradient(135deg, var(--success-color), #059669); }
+        .quick-action-icon.appointment { background: linear-gradient(135deg, var(--info-color), #1d4ed8); }
+        .quick-action-icon.billing { background: linear-gradient(135deg, var(--warning-color), #d97706); }
+        .quick-action-icon.reports { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); }
+        .quick-action-icon.emergency { background: linear-gradient(135deg, var(--danger-color), #dc2626); }
+        .quick-action-icon.search { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+
+        .quick-action-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        /* Tables */
+        .table-responsive {
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .custom-table {
+            margin-bottom: 0;
+        }
+
+        .custom-table th {
+            background: var(--gray-100);
+            border: none;
+            font-weight: 600;
+            color: var(--text-color);
+            padding: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .custom-table td {
+            border: none;
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .custom-table tbody tr:hover {
+            background: var(--gray-100);
+        }
+
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-confirmed { background: rgba(16, 185, 129, 0.1); color: var(--success-color); }
+        .status-pending { background: rgba(245, 158, 11, 0.1); color: var(--warning-color); }
+        .status-cancelled { background: rgba(239, 68, 68, 0.1); color: var(--danger-color); }
+        .status-scheduled { background: rgba(59, 130, 246, 0.1); color: var(--info-color); }
+
+        .priority-high { color: var(--danger-color); font-weight: 600; }
+        .priority-medium { color: var(--warning-color); font-weight: 600; }
+        .priority-low { color: var(--success-color); font-weight: 600; }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            border-radius: 0.5rem;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 1050;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 1040;
+                display: none;
+            }
+
+            .sidebar-overlay.active {
+                display: block;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .dashboard-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .quick-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .section-header {
+                padding: 1rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .section-content {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .dashboard-actions {
+                flex-direction: column;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in:nth-child(1) { animation-delay: 0.1s; }
+        .fade-in:nth-child(2) { animation-delay: 0.2s; }
+        .fade-in:nth-child(3) { animation-delay: 0.3s; }
+        .fade-in:nth-child(4) { animation-delay: 0.4s; }
+        .fade-in:nth-child(5) { animation-delay: 0.5s; }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-heartbeat"></i>
+            <div>
+                <h3>SHMS</h3>
+                <small>Reception Desk</small>
+            </div>
+        </div>
+
+        <!-- Reception Staff Info -->
+        <div class="reception-info">
+            <img src="https://ui-avatars.com/api/?name=Atharv Lavhale&background=2563eb&color=fff" alt="Receptionist" class="reception-avatar">
+            <div class="reception-name">Atharv Lavhale</div>
+            <div class="reception-role">Senior Receptionist</div>
+        </div>
+
+        <div class="sidebar-menu">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Main</div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Patient Management</div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Register Patient</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <i class="fas fa-users"></i>
+                        <span>Patient List</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <i class="fas fa-search"></i>
+                        <span>Patient Search</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Appointments</div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span>Book Appointment</span>
+                        <span class="notification-badge">5</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <i class="fas fa-calendar-day"></i>
+                        <span>Today's Schedule</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <i class="fas fa-calendar-week"></i>
+                        <span>All Appointments</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Operations</div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Billing</span>
+                        <span class="notification-badge">12</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <i class="fas fa-prescription-bottle-alt"></i>
+                        <span>Prescriptions</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <i class="fas fa-ambulance"></i>
+                        <span>Emergency</span>
+                        <span class="notification-badge">2</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Mobile Toggle Button -->
+        <div class="d-lg-none mb-3">
+            <button class="btn btn-primary" id="sidebarToggle">
+                <i class="fas fa-bars"></i> Menu
+            </button>
+        </div>
+
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="dashboard-title">
+                <h1>Reception Dashboard</h1>
+                <p>
+                    <i class="fas fa-calendar-day"></i>
+                    <span id="currentDate">Thursday, August 14, 2025</span>
+                    <span class="mx-2">•</span>
+                    <i class="fas fa-clock"></i>
+                    <span id="currentTime">10:45 AM</span>
+                </p>
+            </div>
+            <div class="dashboard-actions">
+                <button class="btn btn-outline-primary" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+                <button class="btn btn-primary" onclick="showEmergencyModal()">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Emergency
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="stat-card fade-in">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">156</div>
+                        <div class="stat-label">Total Patients Today</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            +12 from yesterday
+                        </div>
+                    </div>
+                    <div class="stat-icon patients">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card fade-in">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">42</div>
+                        <div class="stat-label">Appointments Today</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            +5 from yesterday
+                        </div>
+                    </div>
+                    <div class="stat-icon appointments">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card fade-in">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Doctors On Duty</div>
+                        <div class="stat-change">
+                            <i class="fas fa-minus"></i>
+                            No change
+                        </div>
+                    </div>
+                    <div class="stat-icon doctors">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card fade-in">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">₹28,500</div>
+                        <div class="stat-label">Today's Revenue</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            +8% from yesterday
+                        </div>
+                    </div>
+                    <div class="stat-icon billing">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card fade-in">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Emergency Cases</div>
+                        <div class="stat-change negative">
+                            <i class="fas fa-arrow-down"></i>
+                            -1 from yesterday
+                        </div>
+                    </div>
+                    <div class="stat-icon emergency">
+                        <i class="fas fa-ambulance"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section-container">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-bolt"></i>
+                    Quick Actions
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="quick-actions-grid">
+                    <a href="#" class="quick-action-card" onclick="registerPatient()">
+                        <div class="quick-action-icon register">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="quick-action-label">Register Patient</div>
+                    </a>
+                    <a href="#" class="quick-action-card" onclick="bookAppointment()">
+                        <div class="quick-action-icon appointment">
+                            <i class="fas fa-calendar-plus"></i>
+                        </div>
+                        <div class="quick-action-label">Book Appointment</div>
+                    </a>
+                    <a href="#" class="quick-action-card" onclick="searchPatient()">
+                        <div class="quick-action-icon search">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="quick-action-label">Search Patient</div>
+                    </a>
+                    <a href="#" class="quick-action-card" onclick="generateBill()">
+                        <div class="quick-action-icon billing">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <div class="quick-action-label">Generate Bill</div>
+                    </a>
+                    <a href="#" class="quick-action-card" onclick="viewReports()">
+                        <div class="quick-action-icon reports">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="quick-action-label">View Reports</div>
+                    </a>
+                    <a href="#" class="quick-action-card" onclick="handleEmergency()">
+                        <div class="quick-action-icon emergency">
+                            <i class="fas fa-ambulance"></i>
+                        </div>
+                        <div class="quick-action-label">Emergency Call</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Today's Appointments -->
+            <div class="col-lg-8">
+                <div class="section-container">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-calendar-day"></i>
+                            Today's Appointments
+                        </h3>
+                        <div class="section-actions">
+                            <button class="btn btn-sm btn-outline-primary" onclick="filterAppointments()">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button class="btn btn-sm btn-primary" onclick="addAppointment()">
+                                <i class="fas fa-plus"></i> Add New
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-content">
+                        <div class="search-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" placeholder="Search appointments..." id="appointmentSearch">
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Department</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appointmentsTableBody">
+                                    <tr>
+                                        <td><strong>09:00 AM</strong></td>
+                                        <td>
+                                            <div>
+                                                <strong>John Smith</strong><br>
+                                                <small class="text-muted">ID: P12345</small>
+                                            </div>
+                                        </td>
+                                        <td>Dr. Sarah Johnson</td>
+                                        <td>Cardiology</td>
+                                        <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                                        <td><span class="priority-high">High</span></td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" onclick="editAppointment(1)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-success" onclick="checkInPatient(1)">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>09:30 AM</strong></td>
+                                        <td>
+                                            <div>
+                                                <strong>Emma Wilson</strong><br>
+                                                <small class="text-muted">ID: P12346</small>
+                                            </div>
+                                        </td>
+                                        <td>Dr. Michael Brown</td>
+                                        <td>Orthopedics</td>
+                                        <td><span class="status-badge status-scheduled">Scheduled</span></td>
+                                        <td><span class="priority-medium">Medium</span></td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" onclick="editAppointment(2)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-success" onclick="checkInPatient(2)">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>10:00 AM</strong></td>
+                                        <td>
+                                            <div>
+                                                <strong>David Lee</strong><br>
+                                                <small class="text-muted">ID: P12347</small>
+                                            </div>
+                                        </td>
+                                        <td>Dr. Lisa Chen</td>
+                                        <td>Pediatrics</td>
+                                        <td><span class="status-badge status-pending">Pending</span></td>
+                                        <td><span class="priority-low">Low</span></td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" onclick="editAppointment(3)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-success" onclick="checkInPatient(3)">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>10:30 AM</strong></td>
+                                        <td>
+                                            <div>
+                                                <strong>Maria Garcia</strong><br>
+                                                <small class="text-muted">ID: P12348</small>
+                                            </div>
+                                        </td>
+                                        <td>Dr. James Wilson</td>
+                                        <td>Dermatology</td>
+                                        <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                                        <td><span class="priority-medium">Medium</span></td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" onclick="editAppointment(4)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-success" onclick="checkInPatient(4)">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>11:00 AM</strong></td>
+                                        <td>
+                                            <div>
+                                                <strong>Robert Taylor</strong><br>
+                                                <small class="text-muted">ID: P12349</small>
+                                            </div>
+                                        </td>
+                                        <td>Dr. Sarah Johnson</td>
+                                        <td>Cardiology</td>
+                                        <td><span class="status-badge status-cancelled">Cancelled</span></td>
+                                        <td><span class="priority-low">Low</span></td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" onclick="editAppointment(5)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" onclick="rescheduleAppointment(5)">
+                                                    <i class="fas fa-calendar-alt"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wait Queue & Notifications -->
+            <div class="col-lg-4">
+                <!-- Wait Queue -->
+                <div class="section-container">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-clock"></i>
+                            Wait Queue
+                        </h3>
+                        <span class="badge bg-primary">8 Waiting</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="wait-queue-list">
+                            <div class="wait-item">
+                                <div class="wait-info">
+                                    <div class="patient-name">John Smith</div>
+                                    <div class="wait-time">Waiting: 15 min</div>
+                                    <div class="doctor-name">Dr. Sarah Johnson</div>
+                                </div>
+                                <div class="wait-actions">
+                                    <button class="btn btn-sm btn-primary" onclick="callPatient('P12345')">
+                                        <i class="fas fa-phone"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="wait-item">
+                                <div class="wait-info">
+                                    <div class="patient-name">Emma Wilson</div>
+                                    <div class="wait-time">Waiting: 8 min</div>
+                                    <div class="doctor-name">Dr. Michael Brown</div>
+                                </div>
+                                <div class="wait-actions">
+                                    <button class="btn btn-sm btn-primary" onclick="callPatient('P12346')">
+                                        <i class="fas fa-phone"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="wait-item">
+                                <div class="wait-info">
+                                    <div class="patient-name">David Lee</div>
+                                    <div class="wait-time">Waiting: 3 min</div>
+                                    <div class="doctor-name">Dr. Lisa Chen</div>
+                                </div>
+                                <div class="wait-actions">
+                                    <button class="btn btn-sm btn-primary" onclick="callPatient('P12347')">
+                                        <i class="fas fa-phone"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Notifications -->
+                <div class="section-container">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-bell"></i>
+                            Recent Notifications
+                        </h3>
+                    </div>
+                    <div class="section-content">
+                        <div class="notification-list">
+                            <div class="notification-item urgent">
+                                <div class="notification-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-title">Emergency Patient</div>
+                                    <div class="notification-text">Patient needs immediate attention</div>
+                                    <div class="notification-time">2 min ago</div>
+                                </div>
+                            </div>
+
+                            <div class="notification-item info">
+                                <div class="notification-icon">
+                                    <i class="fas fa-user-md"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-title">Doctor Available</div>
+                                    <div class="notification-text">Dr. Sarah Johnson is now available</div>
+                                    <div class="notification-time">5 min ago</div>
+                                </div>
+                            </div>
+
+                            <div class="notification-item warning">
+                                <div class="notification-icon">
+                                    <i class="fas fa-calendar-times"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-title">Appointment Cancelled</div>
+                                    <div class="notification-text">Patient ID: P12350 cancelled appointment</div>
+                                    <div class="notification-time">10 min ago</div>
+                                </div>
+                            </div>
+
+                            <div class="notification-item success">
+                                <div class="notification-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-title">Payment Received</div>
+                                    <div class="notification-text">₹2,500 payment confirmed</div>
+                                    <div class="notification-time">15 min ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Row -->
+        <div class="row mt-4">
+            <!-- Daily Analytics Chart -->
+            <div class="col-lg-8">
+                <div class="section-container">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-chart-line"></i>
+                            Daily Analytics
+                        </h3>
+                        <div class="section-actions">
+                            <select class="form-select form-select-sm" id="analyticsRange">
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="section-content">
+                        <div class="chart-container">
+                            <canvas id="analyticsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Doctor Status -->
+            <div class="col-lg-4">
+                <div class="section-container">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="fas fa-user-md"></i>
+                            Doctor Status
+                        </h3>
+                    </div>
+                    <div class="section-content">
+                        <div class="doctor-status-list">
+                            <div class="doctor-status-item available">
+                                <div class="doctor-info">
+                                    <div class="doctor-name">Dr. Sarah Johnson</div>
+                                    <div class="doctor-dept">Cardiology</div>
+                                </div>
+                                <div class="status-indicator">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Available</span>
+                                </div>
+                            </div>
+
+                            <div class="doctor-status-item busy">
+                                <div class="doctor-info">
+                                    <div class="doctor-name">Dr. Michael Brown</div>
+                                    <div class="doctor-dept">Orthopedics</div>
+                                </div>
+                                <div class="status-indicator">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Busy</span>
+                                </div>
+                            </div>
+
+                            <div class="doctor-status-item available">
+                                <div class="doctor-info">
+                                    <div class="doctor-name">Dr. Lisa Chen</div>
+                                    <div class="doctor-dept">Pediatrics</div>
+                                </div>
+                                <div class="status-indicator">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Available</span>
+                                </div>
+                            </div>
+
+                            <div class="doctor-status-item break">
+                                <div class="doctor-info">
+                                    <div class="doctor-name">Dr. James Wilson</div>
+                                    <div class="doctor-dept">Dermatology</div>
+                                </div>
+                                <div class="status-indicator">
+                                    <i class="fas fa-circle"></i>
+                                    <span>On Break</span>
+                                </div>
+                            </div>
+
+                            <div class="doctor-status-item busy">
+                                <div class="doctor-info">
+                                    <div class="doctor-name">Dr. Anna Davis</div>
+                                    <div class="doctor-dept">Neurology</div>
+                                </div>
+                                <div class="status-indicator">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Busy</span>
+                                </div>
+                            </div>
+
+                            <div class="doctor-status-item available">
+                                <div class="doctor-info">
+                                    <div class="doctor-name">Dr. Mark Thompson</div>
+                                    <div class="doctor-dept">General Medicine</div>
+                                </div>
+                                <div class="status-indicator">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Available</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sidebar toggle for mobile
+        document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+            document.querySelector('.sidebar-overlay').classList.toggle('active');
+        });
+
+        document.querySelector('.sidebar-overlay')?.addEventListener('click', function() {
+            this.classList.remove('active');
+            document.querySelector('.sidebar').classList.remove('active');
+        });
+
+        // Update current date and time
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            };
+            const timeOptions = { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true
+            };
+            
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', dateOptions);
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-US', timeOptions);
+        }
+
+        // Initialize date/time and update every minute
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+
+        // Initialize Analytics Chart
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('analyticsChart').getContext('2d');
+            
+            const analyticsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['6 AM', '8 AM', '10 AM', '12 PM', '2 PM', '4 PM', '6 PM', '8 PM'],
+                    datasets: [
+                        {
+                            label: 'Patient Registrations',
+                            data: [2, 8, 15, 23, 18, 12, 8, 3],
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Appointments',
+                            data: [1, 5, 12, 18, 15, 10, 6, 2],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Billing',
+                            data: [1, 4, 10, 16, 13, 9, 5, 2],
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        });
+
+        // Quick Action Functions
+        function registerPatient() {
+            showNotification('Opening patient registration form...', 'info');
+            // Simulate form opening
+            setTimeout(() => {
+                window.open('#patient-registration', '_blank');
+            }, 500);
+        }
+
+        function bookAppointment() {
+            showNotification('Opening appointment booking...', 'info');
+            setTimeout(() => {
+                window.open('#book-appointment', '_blank');
+            }, 500);
+        }
+
+        function searchPatient() {
+            const patientQuery = prompt("Enter Patient ID or Name:");
+            if (patientQuery) {
+                showNotification(`Searching for: ${patientQuery}`, 'info');
+                // Simulate search
+                setTimeout(() => {
+                    showNotification('Patient found! Opening record...', 'success');
+                }, 1500);
+            }
+        }
+
+        function generateBill() {
+            showNotification('Opening billing system...', 'info');
+            setTimeout(() => {
+                window.open('#billing', '_blank');
+            }, 500);
+        }
+
+        function viewReports() {
+            showNotification('Loading reports dashboard...', 'info');
+            setTimeout(() => {
+                window.open('#reports', '_blank');
+            }, 500);
+        }
+
+        function handleEmergency() {
+            showEmergencyModal();
+        }
+
+        function showEmergencyModal() {
+            if (confirm('⚠️ EMERGENCY ALERT\n\nDo you need to initiate emergency protocols?')) {
+                showNotification('Emergency protocols activated!', 'danger');
+                // Here you would typically trigger emergency procedures
+            }
+        }
+
+        // Appointment Management Functions
+        function editAppointment(id) {
+            showNotification(`Editing appointment #${id}`, 'info');
+        }
+
+        function checkInPatient(id) {
+            showNotification(`Checking in patient for appointment #${id}`, 'success');
+        }
+
+        function rescheduleAppointment(id) {
+            showNotification(`Rescheduling appointment #${id}`, 'warning');
+        }
+
+        function callPatient(patientId) {
+            showNotification(`Calling patient ${patientId}...`, 'info');
+        }
+
+        // Utility Functions
+        function refreshData() {
+            const btn = event.target;
+            const icon = btn.querySelector('i');
+            
+            // Add loading state
+            icon.className = 'fas fa-spinner fa-spin';
+            btn.disabled = true;
+            
+            showNotification('Refreshing dashboard data...', 'info');
+            
+            // Simulate data refresh
+            setTimeout(() => {
+                icon.className = 'fas fa-sync-alt';
+                btn.disabled = false;
+                showNotification('Dashboard refreshed successfully!', 'success');
+            }, 2000);
+        }
+
+        function filterAppointments() {
+            showNotification('Applying appointment filters...', 'info');
+        }
+
+        function addAppointment() {
+            bookAppointment();
+        }
+
+        // Search functionality
+        document.getElementById('appointmentSearch')?.addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#appointmentsTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification && notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Initialize fade-in animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const elements = document.querySelectorAll('.fade-in');
+            elements.forEach((el, index) => {
+                setTimeout(() => {
+                    el.style.animationDelay = `${index * 0.1}s`;
+                }, 100);
+            });
+        });
+    </script>
+
+    <style>
+        /* Additional styles for new components */
+        .wait-queue-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .wait-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--gray-100);
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .wait-item:hover {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .wait-info .patient-name {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .wait-info .wait-time {
+            font-size: 0.85rem;
+            color: var(--warning-color);
+            font-weight: 500;
+        }
+
+        .wait-info .doctor-name {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .notification-item.urgent {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid var(--danger-color);
+        }
+
+        .notification-item.info {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 3px solid var(--info-color);
+        }
+
+        .notification-item.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid var(--warning-color);
+        }
+
+        .notification-item.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 3px solid var(--success-color);
+        }
+
+        .notification-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .notification-item.urgent .notification-icon {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .notification-item.info .notification-icon {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .notification-item.warning .notification-icon {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .notification-item.success .notification-icon {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .doctor-status-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .doctor-status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--gray-100);
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .doctor-status-item:hover {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .doctor-info .doctor-name {
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .doctor-info .doctor-dept {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .doctor-status-item.available .status-indicator {
+            color: var(--success-color);
+        }
+
+        .doctor-status-item.busy .status-indicator {
+            color: var(--danger-color);
+        }
+
+        .doctor-status-item.break .status-indicator {
+            color: var(--warning-color);
+        }
+
+        .status-indicator i {
+            font-size: 0.6rem;
+        }
+    </style>
+</body>
+</html>

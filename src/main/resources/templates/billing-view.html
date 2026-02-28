@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>View Bill</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+	rel="stylesheet">
+<style>
+:root {
+	--primary-light: #e8f5e9;
+	--primary-main: #81c784;
+	--primary-dark: #66bb6a;
+	--secondary-light: #f5f5f5;
+	--text-primary: #2e7d32;
+	--text-secondary: #616161;
+}
+
+body {
+	background-color: #f5faf6;
+	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.invoice-container {
+	max-width: 800px;
+	margin: 2rem auto;
+	background: white;
+	border-radius: 15px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+	overflow: hidden;
+}
+
+.invoice-header {
+	background: linear-gradient(135deg, var(--primary-main),
+		var(--primary-dark));
+	color: white;
+	padding: 2rem;
+	text-align: center;
+}
+
+.invoice-title {
+	font-weight: 600;
+	font-size: 1.75rem;
+}
+
+.invoice-body {
+	padding: 2rem;
+}
+
+.invoice-info {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 2rem;
+}
+
+.info-label {
+	color: var(--text-secondary);
+	font-weight: 500;
+}
+
+.info-value {
+	font-weight: 600;
+	margin-bottom: 1rem;
+}
+
+.payment-status {
+	display: inline-block;
+	padding: 0.5rem 1rem;
+	border-radius: 20px;
+	font-weight: 600;
+	margin-top: 1rem;
+}
+
+.status-paid {
+	background-color: #e8f5e9;
+	color: var(--text-primary);
+}
+
+.status-unpaid {
+	background-color: #ffebee;
+	color: #f44336;
+}
+
+.patient-card {
+	background-color: var(--primary-light);
+	border-radius: 10px;
+	padding: 1.5rem;
+	margin-bottom: 2rem;
+}
+
+.patient-header {
+	display: flex;
+	align-items: center;
+}
+
+.patient-avatar {
+	width: 60px;
+	height: 60px;
+	border-radius: 50%;
+	background-color: var(--primary-main);
+	color: white;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.5rem;
+	font-weight: bold;
+	margin-right: 1rem;
+}
+
+.patient-name {
+	font-size: 1.25rem;
+	font-weight: 600;
+	margin: 0;
+	color: var(--text-primary);
+}
+
+.patient-id {
+	color: var(--text-secondary);
+	font-size: 0.9rem;
+}
+
+.table-items {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 2rem;
+}
+
+.table-items th {
+	background-color: var(--primary-light);
+	color: var(--text-primary);
+	padding: 1rem;
+}
+
+.table-items td {
+	padding: 1rem;
+	border-bottom: 1px solid #e0e0e0;
+}
+
+.text-right {
+	text-align: right;
+}
+
+.totals-section {
+	background-color: var(--primary-light);
+	border-radius: 10px;
+	padding: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+.total-row {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 0.75rem;
+}
+
+.grand-total {
+	font-size: 1.25rem;
+	color: var(--primary-dark);
+	border-top: 2px solid var(--primary-main);
+	padding-top: 0.75rem;
+}
+
+.invoice-actions {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 2rem;
+	padding-top: 2rem;
+	border-top: 1px solid #e0e0e0;
+}
+
+.btn-print {
+	background-color: var(--primary-main);
+	color: white;
+	font-weight: 600;
+	padding: 0.75rem 1.5rem;
+}
+
+.btn-back {
+	background-color: white;
+	color: var(--text-secondary);
+	border: 1px solid #e0e0e0;
+	font-weight: 600;
+	padding: 0.75rem 1.5rem;
+}
+
+@media print {
+	.invoice-actions {
+		display: none;
+	}
+	body {
+		background-color: white;
+	}
+	.invoice-container {
+		box-shadow: none;
+		margin: 0;
+		max-width: 100%;
+	}
+}
+</style>
+</head>
+<body>
+	<div class="invoice-container">
+		<div class="invoice-header">
+			<h1 class="invoice-title">MEDICAL INVOICE</h1>
+			<div>Smart Hospital Management System</div>
+		</div>
+
+		<div class="invoice-body">
+			<!-- Invoice Info -->
+			<div class="invoice-info">
+				<div>
+					<div class="info-label">Invoice Number</div>
+					<div class="info-value" th:text="${bill?.id}">#0000</div>
+
+					<div class="info-label">Invoice Date</div>
+					<div class="info-value"
+						th:text="${#temporals.format(bill?.invoiceDate, 'MMMM dd, yyyy')}">--</div>
+				</div>
+				<div class="text-end">
+					<div class="payment-status"
+						th:classappend="${bill?.paid} ? ' status-paid' : ' status-unpaid'"
+						th:text="${bill?.paid} ? 'PAID' : 'UNPAID'">UNPAID</div>
+				</div>
+			</div>
+
+			<!-- Patient Info -->
+			<div class="patient-card" th:if="${bill?.patient != null}">
+				<div class="patient-header">
+					<div class="patient-avatar"
+						th:text="${bill.patient.name?.substring(0, 1)}">P</div>
+					<div>
+						<h3 class="patient-name" th:text="${bill.patient.name}">Patient
+							Name</h3>
+						<div class="patient-id"
+							th:text="'Patient ID: ' + ${bill.patient.id}">Patient ID</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Bill Items -->
+			<table class="table-items" th:if="${bill?.items != null}">
+				<thead>
+					<tr>
+						<th>Description</th>
+						<th>Quantity</th>
+						<th>Unit Price</th>
+						<th class="text-right">Amount</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="item : ${bill.items}">
+						<td th:text="${item.description}">Item</td>
+						<td th:text="${item.quantity}">1</td>
+						<td
+							th:text="'₹' + ${#numbers.formatDecimal(item.pricePerUnit, 1, 2)}">0.00</td>
+						<td class="text-right"
+							th:text="'₹' + ${#numbers.formatDecimal(item.quantity * item.pricePerUnit, 1, 2)}">0.00</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<!-- Totals -->
+			<div class="totals-section" th:if="${bill != null}">
+				<!-- Subtotal -->
+				<div class="total-row">
+					<span>Subtotal:</span> <span
+						th:text="'₹' + ${bill.subtotal != null ? #numbers.formatDecimal(bill.subtotal, 1, 2) : '0.00'}">₹0.00</span>
+				</div>
+
+				<!-- Discount -->
+				<div class="total-row">
+					<span>Discount:</span> <span
+						th:text="'&minus; ₹' + ${bill.discount != null ? #numbers.formatDecimal(bill.discount, 1, 2) : '0.00'}">₹0.00</span>
+				</div>
+
+				<!-- Tax -->
+				<div class="total-row">
+					<span>Tax:</span> <span
+						th:text="'&plus; ₹' + ${bill.tax != null ? #numbers.formatDecimal(bill.tax, 1, 2) : '0.00'}">₹0.00</span>
+				</div>
+
+				<!-- Grand Total -->
+				<div class="total-row grand-total">
+					<span>Total Amount:</span> <span
+						th:text="'₹' + ${bill.totalAmount != null ? #numbers.formatDecimal(bill.totalAmount, 1, 2) : '0.00'}">₹0.00</span>
+				</div>
+
+
+
+				<!-- Action Buttons -->
+				<div class="invoice-actions">
+					<a th:href="@{/billing/list}" class="btn btn-back"> <i
+						class="fas fa-arrow-left"></i> Back to List
+					</a>
+					<button onclick="window.print()" class="btn btn-print">
+						<i class="fas fa-print"></i> Print Invoice
+					</button>
+				</div>
+			</div>
+
+		</div>
+</body>
+</html>

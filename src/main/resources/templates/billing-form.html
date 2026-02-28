@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Create New Bill</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-light: #e8f5e9;
+            --primary-main: #81c784;
+            --primary-dark: #66bb6a;
+            --secondary-light: #f5f5f5;
+            --text-primary: #2e7d32;
+            --text-secondary: #616161;
+        }
+        
+        body {
+            background-color: #f5faf6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-main) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem;
+            border-bottom: none;
+        }
+        
+        .card-title {
+            margin: 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-main);
+        }
+        
+        .section-title {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-main);
+            box-shadow: 0 0 0 0.2rem rgba(129, 199, 132, 0.25);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-dark);
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4caf50;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline-secondary {
+            border-radius: 8px;
+        }
+        
+        .table-items {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table-items th {
+            background-color: var(--primary-light);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            text-align: left;
+        }
+        
+        .table-items td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .total-display {
+            background-color: var(--primary-light);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .total-label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .total-value {
+            font-weight: 600;
+        }
+        
+        .grand-total {
+            font-size: 1.25rem;
+            color: var(--primary-dark);
+            border-top: 2px solid var(--primary-main);
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-file-invoice-dollar"></i> Create New Bill
+                    </h2>
+                </div>
+                <div class="card-body p-4">
+                       <form th:action="@{${formAction}}" method="post" th:object="${billingRequest}">                    
+                    
+                        <!-- Patient Information Section -->
+                        <div class="form-section">
+                            <h4 class="section-title">
+                                <i class="fas fa-user-injured"></i> Patient Information
+                            </h4>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="patientSelect" class="form-label">Select Patient</label>
+                                    <select class="form-select" id="patientSelect" th:field="*{patientId}">
+                                        <option value="">Choose Patient</option>
+                                        <option th:each="patient : ${patients}" 
+                                                th:value="${patient.id}" 
+                                                th:text="${patient.name + ' (ID: ' + patient.id + ')'}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="invoiceDate" class="form-label">Invoice Date</label>
+                                    <input type="date" class="form-control" id="invoiceDate" th:field="*{invoiceDate}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Billing Items Section -->
+                        <div class="form-section">
+                            <h4 class="section-title">
+                                <i class="fas fa-list-ul"></i> Billing Items
+                            </h4>
+                            <table class="table-items">
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Quantity</th>
+                                        <th>Price Per Unit</th>
+                                        <th>Total</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="itemsContainer">
+                                    <tr th:each="item, stat : *{items}">
+                                        <td>
+                                            <input type="text" class="form-control" th:field="*{items[__${stat.index}__].description}">
+                                        </td>
+                                        <td>
+                                            <input type="number" class="form-control quantity" th:field="*{items[__${stat.index}__].quantity}" min="1" step="1">
+                                        </td>
+                                        <td>
+                                            <input type="number" class="form-control price" th:field="*{items[__${stat.index}__].pricePerUnit}" min="0" step="0.01">
+                                        </td>
+                                        <td class="item-total">0.00</td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-sm remove-item">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="text-end mt-3">
+                                <button type="button" id="addItem" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i> Add Item
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Information Section -->
+                        <div class="form-section">
+                            <h4 class="section-title">
+                                <i class="fas fa-money-bill-wave"></i> Payment Information
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label for="discount" class="form-label">Discount (%)</label>
+                                    <input type="number" class="form-control" id="discount" th:field="*{discount}" min="0" max="100" step="0.01">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="tax" class="form-label">Tax (%)</label>
+                                    <input type="number" class="form-control" id="tax" th:field="*{tax}" min="0" step="0.01">
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check mt-4 pt-2">
+                                        <input class="form-check-input" type="checkbox" id="paid" th:field="*{paid}">
+                                        <label class="form-check-label" for="paid">
+                                            Mark as Paid
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Totals Display -->
+                        <div class="total-display">
+                            <div class="total-row">
+                                <span class="total-label">Subtotal:</span>
+                                <span class="total-value" id="subtotal">₹0.00</span>
+                            </div>
+                            <div class="total-row">
+                                <span class="total-label">Discount:</span>
+                                <span class="total-value" id="discountAmount">₹0.00</span>
+                            </div>
+                            <div class="total-row">
+                                <span class="total-label">Tax:</span>
+                                <span class="total-value" id="taxAmount">₹0.00</span>
+                            </div>
+                            <div class="total-row grand-total">
+                                <span class="total-label">Total Amount:</span>
+                                <span class="total-value" id="grandTotal">₹0.00</span>
+                            </div>
+                        </div>
+                        
+                         <input type="hidden" name="id" th:value="${billId}" />
+                        
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a th:href="@{/billing/list}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to List
+                            </a>
+                            <button type="submit" th:text="${isEdit} ? 'Update Bill' : 'Create Bill'" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Bill
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const itemsContainer = document.getElementById('itemsContainer');
+        const addItemBtn = document.getElementById('addItem');
+        const discountInput = document.getElementById('discount');
+        const taxInput = document.getElementById('tax');
+
+        // Utility to calculate and update totals
+        function updateTotals() {
+            let subtotal = 0;
+            document.querySelectorAll('#itemsContainer tr').forEach(row => {
+                const qty = parseFloat(row.querySelector('.quantity')?.value) || 0;
+                const price = parseFloat(row.querySelector('.price')?.value) || 0;
+                const total = qty * price;
+                row.querySelector('.item-total').innerText = `₹${total.toFixed(2)}`;
+                subtotal += total;
+            });
+
+            const discount = parseFloat(discountInput.value) || 0;
+            const tax = parseFloat(taxInput.value) || 0;
+
+            const discountAmount = subtotal * (discount / 100);
+            const taxedAmount = (subtotal - discountAmount) * (tax / 100);
+            const grandTotal = subtotal - discountAmount + taxedAmount;
+
+            document.getElementById('subtotal').innerText = `₹${subtotal.toFixed(2)}`;
+            document.getElementById('discountAmount').innerText = `₹${discountAmount.toFixed(2)}`;
+            document.getElementById('taxAmount').innerText = `₹${taxedAmount.toFixed(2)}`;
+            document.getElementById('grandTotal').innerText = `₹${grandTotal.toFixed(2)}`;
+        }
+
+        // Initial total calculation
+        updateTotals();
+
+        // Update totals on input changes
+        itemsContainer.addEventListener('input', updateTotals);
+        discountInput.addEventListener('input', updateTotals);
+        taxInput.addEventListener('input', updateTotals);
+
+        // Add new item row
+        addItemBtn.addEventListener('click', function () {
+            const index = itemsContainer.children.length;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" class="form-control" name="items[${index}].description"></td>
+                <td><input type="number" class="form-control quantity" name="items[${index}].quantity" min="1" step="1"></td>
+                <td><input type="number" class="form-control price" name="items[${index}].pricePerUnit" min="0" step="0.01"></td>
+                <td class="item-total">₹0.00</td>
+                <td><button type="button" class="btn btn-danger btn-sm remove-item"><i class="fas fa-trash"></i></button></td>
+            `;
+            itemsContainer.appendChild(row);
+        });
+
+        // Remove item row
+        itemsContainer.addEventListener('click', function (e) {
+            if (e.target.closest('.remove-item')) {
+                e.target.closest('tr').remove();
+                updateTotals();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
